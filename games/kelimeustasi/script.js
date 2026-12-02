@@ -137,11 +137,6 @@ function showScreen(screenId) {
     document.getElementById(screenId).classList.add("active");
 }
 
-function showModeSelect() {
-    if (typeof SoundEngine !== "undefined") SoundEngine.playButton();
-    showScreen("mode-select-screen");
-}
-
 function exitToHub(event) {
     if (event) event.preventDefault();
     if (typeof SoundEngine !== "undefined") SoundEngine.playButton();

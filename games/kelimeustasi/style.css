@@ -828,29 +828,6 @@ body {
     background: rgba(127, 29, 29, 0.34);
 }
 
-.mode-select-panel {
-    width: min(100%, 380px);
-    padding: 28px 24px;
-    border: 1px solid var(--glass-border);
-    border-radius: 20px;
-    background: var(--glass-bg);
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.38);
-}
-
-.mode-select-title {
-    margin-bottom: 10px;
-    font-size: clamp(1.8rem, 7vw, 2.4rem);
-}
-
-.mode-select-panel > .btn {
-    width: 100%;
-    max-width: 300px;
-    min-height: 52px;
-    margin: 0 auto 12px;
-}
-
-.mode-select-panel > .btn:last-child { margin-bottom: 0; }
-
 .menu-highlights {
     display: flex;
     align-items: center;

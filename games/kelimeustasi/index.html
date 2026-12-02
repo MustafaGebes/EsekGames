@@ -39,13 +39,13 @@
             <p class="menu-description">Gizli kelimeyi bul, harflerin izini sür ve ustalığını göster.</p>
 
             <div class="menu-actions">
-                <button class="btn play-hero-btn" onclick="showModeSelect()"><span aria-hidden="true">▶</span> OYUNA BAŞLA</button>
+                <button class="btn play-hero-btn" onclick="startDailyGame()"><span aria-hidden="true">▶</span> OYUNA BAŞLA</button>
                 <a class="btn btn-secondary exit-game-btn" href="/" onclick="exitToHub(event)">OYUNDAN ÇIK</a>
             </div>
             <p class="daily-puzzle-note" id="daily-puzzle-note">Günlük bulmaca · 4 veya 5 harf · 6 tahmin</p>
 
             <div class="menu-highlights" aria-label="Oyun özellikleri">
-                <div class="menu-highlight"><strong>2</strong><span>BÖLÜM</span></div>
+                <div class="menu-highlight"><strong>1</strong><span>MOD</span></div>
                 <div class="menu-highlight-divider"></div>
                 <div class="menu-highlight"><strong>4–5</strong><span>HARF</span></div>
                 <div class="menu-highlight-divider"></div>
@@ -54,17 +54,6 @@
         </main>
 
         <div class="menu-footer">Her tahmin yeni bir ipucu.</div>
-    </div>
-
-    <!-- OYUN MODU SEÇİMİ -->
-    <div id="mode-select-screen" class="screen">
-        <div class="mode-select-panel">
-            <h2 class="title mode-select-title">OYUN MODU</h2>
-            <p class="subtitle">Günlük kelimeyi çöz veya bölümlü oyuna devam et.</p>
-            <button class="btn play-hero-btn" onclick="startDailyGame()"><span aria-hidden="true">▶</span> GÜNLÜK BULMACA · 4/5 HARF</button>
-            <button class="btn btn-secondary" onclick="startGame()">BÖLÜMLÜ OYUN · 4–5 HARF</button>
-            <button class="btn btn-secondary" onclick="returnToMenu()">ANA MENÜYE DÖN</button>
-        </div>
     </div>
 
     <!-- 1.5 SÖZLÜK / KELİME LİSTESİ EKRANI -->
