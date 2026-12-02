@@ -38,20 +38,33 @@
             <h1 class="title menu-title">KELİME<br><span>USTASI</span></h1>
             <p class="menu-description">Gizli kelimeyi bul, harflerin izini sür ve ustalığını göster.</p>
 
-            <button class="btn play-hero-btn" onclick="startDailyGame()"><span aria-hidden="true">▶</span> GÜNÜN KELİMESİNİ OYNA</button>
-            <p class="daily-puzzle-note" id="daily-puzzle-note">Her gün değişen kelime · 6 tahmin</p>
-            <button class="btn btn-secondary classic-play-btn" onclick="startGame()">BÖLÜMLÜ OYUN (3–10 HARF)</button>
+            <div class="menu-actions">
+                <button class="btn play-hero-btn" onclick="showModeSelect()"><span aria-hidden="true">▶</span> OYUNA BAŞLA</button>
+                <a class="btn btn-secondary exit-game-btn" href="/" onclick="exitToHub(event)">OYUNDAN ÇIK</a>
+            </div>
+            <p class="daily-puzzle-note" id="daily-puzzle-note">Günlük bulmaca · 4 veya 5 harf · 6 tahmin</p>
 
             <div class="menu-highlights" aria-label="Oyun özellikleri">
-                <div class="menu-highlight"><strong>8</strong><span>BÖLÜM</span></div>
+                <div class="menu-highlight"><strong>2</strong><span>BÖLÜM</span></div>
                 <div class="menu-highlight-divider"></div>
-                <div class="menu-highlight"><strong>3–10</strong><span>HARF</span></div>
+                <div class="menu-highlight"><strong>4–5</strong><span>HARF</span></div>
                 <div class="menu-highlight-divider"></div>
                 <div class="menu-highlight"><strong>∞</strong><span>EĞLENCE</span></div>
             </div>
         </main>
 
         <div class="menu-footer">Her tahmin yeni bir ipucu.</div>
+    </div>
+
+    <!-- OYUN MODU SEÇİMİ -->
+    <div id="mode-select-screen" class="screen">
+        <div class="mode-select-panel">
+            <h2 class="title mode-select-title">OYUN MODU</h2>
+            <p class="subtitle">Günlük kelimeyi çöz veya bölümlü oyuna devam et.</p>
+            <button class="btn play-hero-btn" onclick="startDailyGame()"><span aria-hidden="true">▶</span> GÜNLÜK BULMACA · 4/5 HARF</button>
+            <button class="btn btn-secondary" onclick="startGame()">BÖLÜMLÜ OYUN · 4–5 HARF</button>
+            <button class="btn btn-secondary" onclick="returnToMenu()">ANA MENÜYE DÖN</button>
+        </div>
     </div>
 
     <!-- 1.5 SÖZLÜK / KELİME LİSTESİ EKRANI -->
@@ -75,7 +88,7 @@
     <div id="game-screen" class="screen">
         <div class="header">
             <div class="header-info">
-                <span class="level-badge" id="level-display">Bölüm 1 / 8 (3 Harf)</span>
+                <span class="level-badge" id="level-display">Bölüm 1 / 2 (4 Harf)</span>
                 <span class="score-text" id="score-display">Puan: 0</span>
             </div>
             <div class="timer-badge" id="timer-display">⏱️ 00:00</div>

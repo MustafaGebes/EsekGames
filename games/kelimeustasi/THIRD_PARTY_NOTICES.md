@@ -10,4 +10,4 @@
 
 ## Oyun kelime havuzu
 
-Oyun ve kelime arşivi yalnızca `script.js` içindeki projeye ait kelime havuzunu kullanır. Harici/topluluk sözlük dosyası kullanılmaz; arşivde kaynak bağlantısı gösterilmez. Yaygın açık cinsel içerik ve küfür niteliğindeki belirli sözcükler oyun havuzuna alınmaz.
+`script.js` içindeki 4 ve 5 harfli kelimeler, bu proje için elle seçilmiş gündelik Türkçe oyun kelimeleridir; Bundle’ın kelime listesinden veya başka bir üçüncü taraf sözlük dosyasından kopyalanmamıştır. Havuz hazırlanırken argo, küfür ve cinsel/+18 içerik kullanılmamıştır. Bu, kapsamlı bir Türkçe sözlük değil; oyuna uygun seçilmiş bir kelime havuzudur.
