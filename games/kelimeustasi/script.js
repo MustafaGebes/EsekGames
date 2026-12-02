@@ -81,11 +81,6 @@ initDictionary();
 
 var LEVEL_PROGRESSION = new Array(4, 5);
 var MAX_ATTEMPTS = 6;
-var DAILY_WORDS = {
-    4: WORDS_BY_LENGTH[4].join(" "),
-    5: WORDS_BY_LENGTH[5].join(" ")
-};
-
 var currentLevelIndex = 0;
 var score = 0;
 var targetWord = "";
@@ -156,59 +151,6 @@ function returnToMenu() {
     }
 }
 
-function getDailyDateInfo() {
-    var year;
-    var month;
-    var day;
-    try {
-        var parts = new Intl.DateTimeFormat("en-US", {
-            timeZone: "Europe/Istanbul",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit"
-        }).formatToParts(new Date());
-        parts.forEach(function (part) {
-            if (part.type === "year") year = Number(part.value);
-            else if (part.type === "month") month = Number(part.value);
-            else if (part.type === "day") day = Number(part.value);
-        });
-    } catch (error) {
-        var localDate = new Date();
-        year = localDate.getFullYear();
-        month = localDate.getMonth() + 1;
-        day = localDate.getDate();
-    }
-    var key = year + "-" + (month < 10 ? "0" : "") + month + "-" + (day < 10 ? "0" : "") + day;
-    return { key: key, dayIndex: Math.floor(Date.UTC(year, month - 1, day) / 86400000) };
-}
-
-function getDailyChallenge() {
-    var date = getDailyDateInfo();
-    var length = date.dayIndex % 2 === 0 ? 4 : 5;
-    var candidates = (DAILY_WORDS[length] || "").split(/\s+/).filter(function (word) {
-        return word.length === length && ALL_VALID_WORDS.has(word);
-    });
-    if (!candidates.length) candidates = WORDS_BY_LENGTH[length].slice();
-    var index = Math.floor(date.dayIndex / 2) % candidates.length;
-    return {
-        date: date.key,
-        dayIndex: date.dayIndex,
-        length: length,
-        word: candidates[index]
-    };
-}
-
-function updateDailyPuzzleNote() {
-    var note = document.getElementById("daily-puzzle-note");
-    if (!note) return;
-    if (!ALL_VALID_WORDS.size) {
-        note.textContent = "Kelime listesi yeniden hazırlanıyor.";
-        return;
-    }
-    var challenge = getDailyChallenge();
-    note.textContent = "Bugünün bulmacası: " + challenge.length + " harf · 6 tahmin · Yarın yeni kelime";
-}
-
 function startDailyGame() {
     if (!ALL_VALID_WORDS.size) {
         showToast("Kelime listesi yeniden hazırlanıyor.");
@@ -264,15 +206,18 @@ function setupLevel() {
     currentRow = 0;
     currentTile = 0;
     attemptHistory = new Array();
-    var dailyChallenge = dailyMode ? getDailyChallenge() : null;
-    wordLength = dailyMode ? dailyChallenge.length : LEVEL_PROGRESSION[currentLevelIndex];
+    wordLength = LEVEL_PROGRESSION[currentLevelIndex];
     guesses = Array(MAX_ATTEMPTS).fill().map(function () {
         return Array(wordLength).fill("");
     });
 
     if (dailyMode) {
-        targetWord = dailyChallenge.word;
-        document.getElementById("level-display").textContent = "Günün Kelimesi · " + wordLength + " Harf";
+        var randomPool = WORDS_BY_LENGTH[wordLength];
+        var unusedPool = randomPool.filter(function (word) { return !usedWords.has(word); });
+        if (!unusedPool.length) unusedPool = randomPool;
+        targetWord = unusedPool[Math.floor(Math.random() * unusedPool.length)];
+        usedWords.add(targetWord);
+        document.getElementById("level-display").textContent = (currentLevelIndex + 1) + ". Kelime / " + LEVEL_PROGRESSION.length + " · " + wordLength + " Harf";
         document.getElementById("score-display").textContent = "6 tahmin hakkı";
     } else {
         var pool = WORDS_BY_LENGTH[wordLength];
@@ -494,7 +439,16 @@ function evaluateGuess(guessWord) {
         isChecking = false;
         stopTimer();
         if (dailyMode) {
-            setTimeout(function () { endGame(true); }, 800);
+            setTimeout(function () {
+                if (currentLevelIndex + 1 < LEVEL_PROGRESSION.length) {
+                    currentLevelIndex++;
+                    if (typeof SoundEngine !== "undefined") SoundEngine.playLevelUp();
+                    showToast("4 harfli kelimeyi bildin! Şimdi 5 harfli kelime.", 2200);
+                    setupLevel();
+                } else {
+                    endGame(true);
+                }
+            }, 800);
             return;
         }
         var earnedPoints = (MAX_ATTEMPTS - currentRow) * wordLength * 10;
@@ -581,16 +535,16 @@ function endGame(isVictory) {
     var scoreInfo = document.getElementById("end-score-info");
 
     if (dailyMode) {
-        titleEl.textContent = isVictory ? "GÜNÜN KELİMESİNİ BULDUN!" : "BUGÜNÜN KELİMESİ";
+        titleEl.textContent = isVictory ? "OYUNU TAMAMLADIN!" : "OYUN BİTTİ";
         titleEl.style.background = isVictory
             ? "linear-gradient(45deg, #538d4e, #8bc34a)"
             : "linear-gradient(45deg, #e53935, #ff7043)";
         titleEl.style.backgroundClip = "text";
         titleEl.style.webkitBackgroundClip = "text";
-        subEl.textContent = isVictory ? "Tebrikler, bugünkü bulmacayı çözdün!" : "6 tahmin hakkın bitti.";
-        wordInfo.innerHTML = 'Günün Kelimesi: <strong style="color:#538d4e">"' + targetWord + '"</strong>';
-        levelInfo.textContent = "Günlük bulmaca · " + wordLength + " harf · " + (currentRow + (isVictory ? 1 : 0)) + "/" + MAX_ATTEMPTS + " tahmin";
-        scoreInfo.textContent = "Yarın yeni bir kelime seni bekliyor.";
+        subEl.textContent = isVictory ? "4 ve 5 harfli kelimeleri buldun. Tebrikler!" : "Tahmin hakkın bitti. Yeni oyunda kelimeler rastgele seçilecek.";
+        wordInfo.innerHTML = (isVictory ? "Son kelime: " : "Bu aşamanın kelimesi: ") + '<strong style="color:#538d4e">"' + targetWord + '"</strong>';
+        levelInfo.textContent = (currentLevelIndex + 1) + ". kelime · " + wordLength + " harf · " + (currentRow + (isVictory ? 1 : 0)) + "/" + MAX_ATTEMPTS + " tahmin";
+        scoreInfo.textContent = "Yeni oyun başlatınca kelimeler yeniden rastgele seçilecek.";
     } else if (isVictory) {
         titleEl.textContent = "AFERİN - OYUN BİTTİ!";
         titleEl.style.background = "linear-gradient(45deg, #538d4e, #8bc34a)";
@@ -609,7 +563,7 @@ function endGame(isVictory) {
         levelInfo.textContent = "Ulaşılan Bölüm: " + (currentLevelIndex + 1) + " / " + LEVEL_PROGRESSION.length;
     }
 
-    timeInfo.textContent = dailyMode ? "Çözme süresi: " + formatTime(elapsedSeconds) : "Son Bölüm Süresi: " + formatTime(elapsedSeconds);
+    timeInfo.textContent = dailyMode ? "Bu kelimenin çözme süresi: " + formatTime(elapsedSeconds) : "Son Bölüm Süresi: " + formatTime(elapsedSeconds);
     if (!dailyMode) scoreInfo.textContent = "Toplam Puanınız: " + score;
     renderHistoryBoard("end-history-board");
 }
@@ -731,5 +685,3 @@ function renderDictionaryWords(length) {
         pagination.appendChild(next);
     }
 }
-
-updateDailyPuzzleNote();
