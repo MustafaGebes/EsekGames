@@ -37,10 +37,10 @@
 
             <h1 class="title menu-title">KELİME<br><span>USTASI</span></h1>
             <p class="menu-description">Gizli kelimeyi bul, harflerin izini sür ve ustalığını göster.</p>
-            <div class="menu-actions">
-                <button class="btn play-hero-btn" onclick="startGame()"><span aria-hidden="true">▶</span> OYUNA BAŞLA</button>
-                <a class="btn exit-game-btn" href="/" onclick="exitToHub(event)" aria-label="Oyundan çık ve EsekGames ana sayfasına dön">OYUNDAN ÇIK</a>
-            </div>
+
+            <button class="btn play-hero-btn" onclick="startDailyGame()"><span aria-hidden="true">▶</span> GÜNÜN KELİMESİNİ OYNA</button>
+            <p class="daily-puzzle-note" id="daily-puzzle-note">Her gün değişen kelime · 6 tahmin</p>
+            <button class="btn btn-secondary classic-play-btn" onclick="startGame()">BÖLÜMLÜ OYUN (3–10 HARF)</button>
 
             <div class="menu-highlights" aria-label="Oyun özellikleri">
                 <div class="menu-highlight"><strong>8</strong><span>BÖLÜM</span></div>
@@ -69,7 +69,6 @@
         <div id="dict-count-info" class="dict-count-info"></div>
         <div id="dict-word-grid" class="dict-word-grid"></div>
         <div id="dict-pagination" class="dict-pagination" aria-label="Kelime listesi sayfaları"></div>
-        <p class="dict-source-note">Kelime verisi toplulukça derlenmiştir; resmî veya eksiksiz TDK listesi değildir. <a href="https://github.com/bilalozdemir/tr-word-list" target="_blank" rel="noopener noreferrer">Kaynak</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>
     </div>
 
     <!-- 2. OYUN EKRANI -->
@@ -118,12 +117,11 @@
             <div id="end-history-board" class="history-board"></div>
         </div>
 
-        <button class="btn" onclick="startGame()">TEKRAR OYNA</button>
+        <button class="btn" onclick="restartCurrentGame()">TEKRAR OYNA</button>
         <button class="btn btn-secondary" onclick="returnToMenu()">MENÜYE DÖN</button>
     </div>
 
     <script src="sound.js"></script>
-    <script src="dictionary-extra.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
