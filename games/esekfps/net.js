@@ -11,6 +11,7 @@
     let stateTimer = 0;
     let banner = null;
     let resultUntil = 0;
+    let chatting = false;
 
     const S = {
         me: null,
@@ -363,6 +364,43 @@
         log.scrollTop = log.scrollHeight;
     }
 
+    function openChat() {
+        if (!S.joined || !S.inGame || chatting) return;
+        chatting = true;
+        $("chat").classList.add("active");
+        if (S.ctrl !== "mobile") {
+            // kilit açılınca oyun döngüsü durmasın; fare kilidi olmadan da güncellensin
+            ARENA().touchActive = true;
+            if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+            setTimeout(function () {
+                $("chatInput").focus();
+            }, 30);
+        } else {
+            $("chatInput").focus();
+        }
+    }
+
+    function closeChat(relock) {
+        if (!chatting) return;
+        chatting = false;
+        $("chat").classList.remove("active");
+        try {
+            $("chatInput").blur();
+        } catch (e) {}
+        if (S.ctrl === "mobile") {
+            ARENA().touchActive = true;
+            return;
+        }
+        ARENA().touchActive = false;
+        if (relock) {
+            ARENA().startLock();
+            // kilit alınamazsa oyun donmasın: kontrolsüz güncelleme açık kalsın
+            setTimeout(function () {
+                if (!document.pointerLockElement && S.inGame) ARENA().touchActive = true;
+            }, 350);
+        }
+    }
+
     function sendChat() {
         const inp = $("chatInput");
         if (!inp) return;
@@ -374,6 +412,7 @@
         }
         send({ t: "chat", text: text });
         inp.value = "";
+        closeChat(S.ctrl !== "mobile");
     }
 
     function showResult(m) {
@@ -481,6 +520,8 @@
         $("sb").hidden = false;
         hideResult();
         A.Quality.apply(S.quality === "auto" ? "medium" : S.quality);
+        $("chat").hidden = false;
+        renderChat();
         if (S.ctrl === "mobile") {
             A.touchActive = true;
             $("touch").hidden = false;
@@ -520,6 +561,9 @@
         S.lobby = null;
         S.me = null;
         S.chat = [];
+        chatting = false;
+        $("chat").classList.remove("active");
+        $("chat").hidden = true;
         renderChat();
         ARENA().netMode = false;
         ARENA().touchActive = false;
@@ -545,6 +589,7 @@
         S.lobby = null;
         A.netMode = false;
         sheet(null);
+        $("chat").hidden = true;
         A.Quality.apply("medium");
         if (S.ctrl === "mobile") {
             $("menu").hidden = true;
@@ -601,6 +646,7 @@
         }
         if (S.inGame) {
             $("hud").hidden = false;
+            if (chatting) return; // sohbete yazarken duraklatma ekranı açılmasın
             showPause();
             return;
         }
@@ -760,8 +806,15 @@
             if (e.key === "Enter") {
                 e.preventDefault();
                 sendChat();
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                closeChat(false);
+                showPause();
             }
             e.stopPropagation();
+        });
+        $("chatInput").addEventListener("blur", function () {
+            if (chatting && document.pointerLockElement) closeChat(false);
         });
         $("resultLeave").onclick = function () {
             leaveLobby(true);
@@ -787,6 +840,11 @@
         bindTouch();
         window.addEventListener("keydown", function (e) {
             if (e.code === "Tab" && S.inGame) e.preventDefault();
+            if (!S.inGame || !S.joined || chatting) return;
+            if (e.code === "KeyT" || e.code === "Enter") {
+                e.preventDefault();
+                openChat();
+            }
         });
     }
 

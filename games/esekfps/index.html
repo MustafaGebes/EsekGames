@@ -954,16 +954,35 @@
       border: 1px solid rgba(255, 255, 255, .1)
     }
 
-    #chatLog {
-      height: 138px;
-      overflow-y: auto;
+    #chat {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left));
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(300px, 44vw);
+      z-index: 5;
       padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, .3);
-      border: 1px solid rgba(255, 255, 255, .09);
-      font-size: 13px;
-      line-height: 1.5;
-      margin-bottom: 8px
+      border-radius: 12px;
+      background: rgba(8, 10, 14, .42);
+      border: 1px solid rgba(255, 255, 255, .12);
+      pointer-events: auto;
+      transition: border-color .15s, box-shadow .15s
+    }
+
+    #chat.active {
+      border-color: rgba(255, 212, 59, .6);
+      box-shadow: 0 0 0 2px rgba(255, 212, 59, .18)
+    }
+
+    #chatLog {
+      max-height: 132px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 2px 4px 6px;
+      font-size: 12px;
+      line-height: 1.4
     }
 
     #chatLog .cmsg {
@@ -985,7 +1004,40 @@
 
     .chatrow {
       display: flex;
-      gap: 8px
+      gap: 6px
+    }
+
+    #chat .chatrow .inp {
+      padding: 7px 9px;
+      font-size: 12px
+    }
+
+    /* yatay/kısa ekran: sohbet üst sol köşede, skor tablosu sağ üstte */
+    @media (max-height: 500px) {
+      #chat {
+        top: max(8px, env(safe-area-inset-top));
+        bottom: auto;
+        left: calc(max(12px, env(safe-area-inset-left)) + 74px);
+        transform: none;
+        width: min(212px, 42vw);
+        padding: 6px 8px
+      }
+
+      #chatLog {
+        max-height: 34px;
+        font-size: 11px
+      }
+
+      body.mobile #sb {
+        left: auto;
+        right: max(14px, env(safe-area-inset-right));
+        top: calc(max(8px, env(safe-area-inset-top)) + 36px);
+        width: 150px;
+        max-height: 72px;
+        overflow-y: auto;
+        padding: 6px 8px;
+        font-size: 11px
+      }
     }
 
     .chatrow .inp {
@@ -1152,14 +1204,6 @@
     <div class="panel" style="width:min(420px,94vw)">
       <h2>Oyun Duraklatıldı</h2>
       <p class="hint" id="pauseInfo">Lobi: —</p>
-      <div class="field">
-        <label>Sohbet</label>
-        <div id="chatLog"></div>
-        <div class="chatrow">
-          <input class="inp" id="chatInput" maxlength="140" placeholder="Mesaj yaz…" autocomplete="off">
-          <button class="btn primary small" id="chatSend" type="button">GÖNDER</button>
-        </div>
-      </div>
       <div class="field" id="qField" hidden>
         <label>Grafik kalitesi (zayıf bilgisayarlar için DÜŞÜK)</label>
         <div class="seg">
@@ -1212,6 +1256,13 @@
         data-s="knife">3 BIÇAK</span></div>
     <div id="wname">M4A4</div>
     <div id="ammo">30 <small>/ 90</small></div>
+    <div id="chat" hidden>
+      <div id="chatLog"></div>
+      <div class="chatrow">
+        <input class="inp" id="chatInput" maxlength="140" placeholder="Sohbet… (T)" autocomplete="off">
+        <button class="btn primary small" id="chatSend" type="button">GÖNDER</button>
+      </div>
+    </div>
     <div id="matchbar" hidden><span id="mbMode">—</span><span id="mbTimer">—</span><span id="mbScore">0 kill</span></div>
     <div id="touch" hidden>
       <div id="movePad"><div id="stickBase"></div><div id="stickKnob"></div></div>
