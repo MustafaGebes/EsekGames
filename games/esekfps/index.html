@@ -1511,16 +1511,16 @@
       box(x, 0, z + (z > 0 ? -2.2 : 2.2), 1.2, 1.4, 3.5, matStone);
     });
 
-    // 2) KUZEY-BATI (-x, -z): AHIR & SAMANLIK BÖLGESİ
-    box(-38, 0, -36, 18, .4, 16, matWood); // Ahır tabanı
-    box(-46.5, .4, -36, 1, 4.8, 16, W); // Arka duvar
-    box(-38, .4, -43.5, 18, 4.8, 1, W); // Yan duvar
-    box(-30, .4, -40.5, 1, 4.8, 7, W); box(-30, .4, -30.5, 1, 4.8, 5, W); // Kapı boşluklu ön duvar
-    box(-43, .4, -28.5, 8, 4.8, 1, W); box(-31, .4, -28.5, 8, 4.8, 1, W); // Ön duvar (kapı boşluklu)
-    box(-38, 5.2, -36, 20, .8, 18, ROOF); // Ahır çatısı (altından geçilebilir)
-    // Ahır içine rampa ile çıkılan saman tavanı / balkon
-    box(-42, 2.8, -36, 7, .5, 14, matWood);
-    stairs(-35, .4, -40, 7, 2.4, 3.2, 6, 'W', matWood);
+    // 2) KUZEY-BATI (-x, -z): YIKIK BİNA (çatısız, üst kat yok, merdivensiz)
+    box(-38, 0, -36, 18, .3, 16, matStone); // Taban
+    // Yıkık, alçak duvar kalıntıları
+    box(-46.5, .3, -42, 1, 1.6, 6, W); box(-46.5, .3, -28, 1, 1.2, 4, W);
+    box(-38, .3, -43.5, 10, 1.8, 1, W); box(-29, .3, -43.5, 4, 1.1, 1, W);
+    box(-30, .3, -40, 1, 1.4, 5, W); box(-30, .3, -31, 1, 1.0, 4, W);
+    box(-40, .3, -28.5, 6, 1.5, 1, W); box(-30, .3, -28.5, 5, 1.0, 1, W);
+    // Dökük moloz ve tahta parçaları
+    box(-44, .3, -36, 2.2, .9, 1.8, matWood); box(-24, .3, -40, 2.6, .8, 1.6, matWood);
+    box(-32, .3, -34, 1.8, .7, 1.4, matStone); box(-36, .3, -29, 2.0, .6, 1.5, matStone);
     // Saman balyaları ve ahır çitleri
     box(-34, .4, -32, 2.4, 1.3, 1.6, matHay); box(-34, 1.7, -32, 1.8, 1.1, 1.4, matHay);
     box(-23, 0, -44, 2.6, 1.3, 1.8, matHay); box(-20, 0, -44, 2.6, 1.3, 1.8, matHay); box(-21.5, 1.3, -44, 2.4, 1.2, 1.6, matHay);
