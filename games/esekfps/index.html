@@ -2404,7 +2404,7 @@
       if (e.code === 'Digit1' || e.code === 'Numpad1') switchTo('rifle');
       if (e.code === 'Digit2' || e.code === 'Numpad2') switchTo('pistol');
       if (e.code === 'Digit3' || e.code === 'Numpad3') switchTo('knife');
-      if (e.code === 'KeyC' && !e.repeat && P.sprint && !P.air && P.slide <= 0) {P.slide = 1.7; P.sdx = P.wx; P.sdz = P.wz}
+      if (e.code === 'KeyC' && !e.repeat && P.sprint && !P.air && P.slide <= 0) {P.slide = 2.2; P.sdx = P.wx; P.sdz = P.wz}
     });
     addEventListener('keyup', e => k[e.code] = false);
     addEventListener('mousedown', e => {if (locked() && !P.dead && e.button === 0) {mouseDown = true; firePressed = true} });
@@ -2462,7 +2462,7 @@
       P.crouch = !!k.KeyC && P.slide <= 0; // sadece C: Ctrl+W sekmeyi kapatıyor
       P.sprint = !!k.ShiftLeft && fwd > 0 && !P.crouch;
       let vx, vz;
-      if (P.slide > 0) {P.slide -= dt; const f = Math.max(P.slide / 1.7, 0); vx = P.sdx * (2.5 + 11 * f); vz = P.sdz * (2.5 + 11 * f)}
+      if (P.slide > 0) {P.slide -= dt; const f = Math.max(P.slide / 2.2, 0); vx = P.sdx * (2.8 + 15 * f); vz = P.sdz * (2.8 + 15 * f)}
       else {const sp = P.crouch ? 2.6 : P.sprint ? 8.5 : 5.2; vx = wx * sp; vz = wz * sp}
       const pHeight = (P.crouch || P.slide > 0) ? 1.05 : 1.65;
       let nx = P.x + vx * dt; if (!blocked(nx, P.z, .35, P.y, pHeight)) P.x = nx;
@@ -2480,7 +2480,7 @@
         P.air = P.y > P.gy + .02;
       } P.land = Math.max(0, P.land - dt * .6);
       P.speed = P.air ? 0 : Math.hypot(vx, vz);
-      const te = P.slide > 0 ? .7 : P.crouch ? 1.05 : 1.6; P.eye = lerp(P.eye, te, Math.min(1, dt * 12));
+      const te = P.slide > 0 ? .7 : P.crouch ? 1.05 : 1.6; P.eye = lerp(P.eye, te, Math.min(1, dt * 22));
       heat = Math.max(0, heat - dt * 1.5); kick = Math.max(0, kick - dt * 9); rec.p *= Math.pow(.02, dt); rec.y *= Math.pow(.02, dt);
       if (mouseDown) shoot();
       cam.position.set(P.x, P.y + P.eye - P.land, P.z);
