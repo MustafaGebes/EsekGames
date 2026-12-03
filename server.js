@@ -27,6 +27,10 @@ let futbol = null;
 const { createArena } = require("./games/esekfps/arena-server");
 const arenaFps = createArena();
 
+// Site geneli çevrimiçi sayaç (yalnızca görünür ve odakta olan sekmeler)
+const { createPresence } = require("./presence-server");
+const presence = createPresence();
+
 server.on("upgrade", (req, socket, head) => {
     const requestPath = String(req.url || "").split("?")[0];
     if (requestPath === "/games/esekus" || requestPath.startsWith("/games/esekus/")) {
@@ -35,6 +39,10 @@ server.on("upgrade", (req, socket, head) => {
     }
     if (requestPath === "/games/esekfps/ws" || requestPath.startsWith("/games/esekfps/ws/")) {
         arenaFps.handleUpgrade(req, socket, head);
+        return;
+    }
+    if (requestPath === "/ws/presence" || requestPath.startsWith("/ws/presence/")) {
+        presence.handleUpgrade(req, socket, head);
         return;
     }
     if (requestPath === "/games/futbol/ws" || requestPath.startsWith("/games/futbol/ws/")) {
@@ -798,6 +806,12 @@ app.get("/", (req, res) => {
 app.get("/games/eseksimulator", (req, res) => {
     if (fs.existsSync(SIMULATOR_INDEX)) return res.sendFile(SIMULATOR_INDEX);
     return res.status(404).send("Eşek Simulator dosyası bulunamadı: games/eseksimulator/index.html");
+});
+
+app.get("/api/presence", (_req, res) => {
+    const counts = presence.snapshot();
+    res.set("Cache-Control", "no-store");
+    res.json({ ok: true, total: counts.total, games: counts.games });
 });
 
 app.get("/health", (req, res) => {
