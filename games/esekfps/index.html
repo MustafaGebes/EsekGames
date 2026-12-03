@@ -1506,6 +1506,7 @@
     box(-46.5, .4, -36, 1, 4.8, 16, W); // Arka duvar
     box(-38, .4, -43.5, 18, 4.8, 1, W); // Yan duvar
     box(-30, .4, -40.5, 1, 4.8, 7, W); box(-30, .4, -30.5, 1, 4.8, 5, W); // Kapı boşluklu ön duvar
+    box(-42, .4, -28.5, 6, 4.8, 1, W); box(-32, .4, -28.5, 6, 4.8, 1, W); // Eksik yan duvar (kapı boşluklu)
     box(-38, 5.2, -36, 20, .8, 18, ROOF); // Ahır çatısı (altından geçilebilir)
     // Ahır içine rampa ile çıkılan saman tavanı / balkon
     box(-42, 2.8, -36, 7, .5, 14, matWood);
@@ -1606,6 +1607,7 @@
       fl.position.set(x, y + .5, z); fl.scale.set(.8, 1.15, 1); S.add(fl);
       const li = new THREE.PointLight(0xffa347, .8, 13, 2); li.position.set(x, y + .55, z); S.add(li);
       torches.push({fl, li, ph: rnd(0, 10)});
+      boxes.push({x0: x - .2, x1: x + .2, z0: z - .2, z1: z + .2, bot: 0, top: y + .6, block: true, ground: true});
     }
     function banner(x, y, z, ry, col) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 3.2), new THREE.MeshLambertMaterial({color: col, side: THREE.DoubleSide}));
