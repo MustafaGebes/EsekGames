@@ -1905,9 +1905,9 @@
 
     const RIFLE = buildRifle(), PISTOL = buildPistol(), KNIFE = buildKnife();
     const WEAPONS = {
-      rifle: Object.assign(RIFLE, {id: 'rifle', ammo: 30, reserve: 90, reserveMax: 90, magSize: 30, dmgK: 1, delay: 100, auto: true, reloadT: 2.0, spreadK: 1}),
-      pistol: Object.assign(PISTOL, {id: 'pistol', ammo: 12, reserve: 36, reserveMax: 36, magSize: 12, dmgK: 0.75, delay: 175, auto: false, reloadT: 1.4, spreadK: .85}),
-      knife: Object.assign(KNIFE, {id: 'knife', ammo: 0, reserve: 0, reserveMax: 0, magSize: 0, melee: true, dmgK: 1, delay: 470, auto: false, reloadT: 0, spreadK: 1})
+      rifle: Object.assign(RIFLE, {id: 'rifle', ammo: 30, reserve: 90, reserveMax: 90, magSize: 30, dmgK: 1, delay: 90, auto: true, reloadT: 2.0, spreadK: .9}),
+      pistol: Object.assign(PISTOL, {id: 'pistol', ammo: 12, reserve: 36, reserveMax: 36, magSize: 12, dmgK: .9, delay: 150, auto: false, reloadT: 1.4, spreadK: .8}),
+      knife: Object.assign(KNIFE, {id: 'knife', ammo: 0, reserve: 0, reserveMax: 0, magSize: 0, melee: true, dmgK: 1, delay: 400, auto: false, reloadT: 0, spreadK: 1})
     };
     gunRoot.add(RIFLE.g, PISTOL.g, KNIFE.g);
     let cur = WEAPONS.rifle;
