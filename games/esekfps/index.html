@@ -2301,7 +2301,7 @@
       const fwd = (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0), str = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
       let wx = -sy * fwd + cy * str, wz = -cy * fwd - sy * str; const l = Math.hypot(wx, wz); if (l > 0) {wx /= l; wz /= l}
       P.wx = wx; P.wz = wz; const ground = P.y <= P.gy + .001;
-      P.crouch = !!(k.KeyC || k.ControlLeft) && P.slide <= 0;
+      P.crouch = !!k.KeyC && P.slide <= 0; // sadece C: Ctrl+W sekmeyi kapatıyor
       P.sprint = !!k.ShiftLeft && fwd > 0 && !P.crouch;
       let vx, vz;
       if (P.slide > 0) {P.slide -= dt; const f = Math.max(P.slide / 1.7, 0); vx = P.sdx * (2.5 + 11 * f); vz = P.sdz * (2.5 + 11 * f)}
