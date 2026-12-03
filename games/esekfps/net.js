@@ -236,6 +236,17 @@
 
     /* ---------- HUD ---------- */
 
+    let lastWsel = "";
+
+    function renderWeapons() {
+        const cur = ARENA().cur;
+        const id = cur ? cur.id : "rifle";
+        lastWsel = id;
+        for (const b of document.querySelectorAll("#wsel [data-w]")) {
+            b.classList.toggle("on", b.dataset.w === id);
+        }
+    }
+
     function meRow() {
         if (!S.lobby) return null;
         return (S.lobby.players || []).find((p) => p.id === S.me) || null;
@@ -480,6 +491,7 @@
         }
         renderMatchbar();
         renderScoreboard();
+        renderWeapons();
         if (!stateTimer) stateTimer = setInterval(pushState, 66);
     }
 
@@ -790,6 +802,7 @@
 
     function applyCtrl() {
         const mobile = S.ctrl === "mobile";
+        document.body.classList.toggle("mobile", mobile);
         $("ctrlPC").classList.toggle("on", !mobile);
         $("ctrlMobile").classList.toggle("on", mobile);
         $("keysPC").hidden = mobile;
@@ -930,6 +943,13 @@
         hold($("tSwap"), function (on) {
             if (on) ARENA().cycleWeapon(1);
         });
+        for (const b of document.querySelectorAll("#wsel [data-w]")) {
+            b.onclick = function () {
+                if (!S.inGame) return;
+                ARENA().switchTo(b.dataset.w);
+                renderWeapons();
+            };
+        }
         hold($("tMenu"), function (on) {
             if (on) mobilePause();
         });
@@ -974,6 +994,8 @@
             }
         }
 
+        const wid = ARENA().cur ? ARENA().cur.id : "";
+        if (wid !== lastWsel) renderWeapons();
         updateBanner();
         hudT += dt;
         if (hudT > 0.25) {

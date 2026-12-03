@@ -513,6 +513,78 @@
       font-size: 11px
     }
 
+    #wsel {
+      position: absolute;
+      right: max(10px, env(safe-area-inset-right));
+      top: calc(max(10px, env(safe-area-inset-top)) + 46px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+      z-index: 5
+    }
+
+    #wsel button {
+      pointer-events: auto;
+      touch-action: manipulation;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      min-width: 116px;
+      justify-content: flex-end;
+      border-radius: 12px;
+      color: #f3e9d2;
+      background: rgba(8, 10, 14, .5);
+      border: 1px solid rgba(255, 255, 255, .22);
+      text-shadow: 0 2px 6px #000
+    }
+
+    #wsel button b {
+      font-size: 10px;
+      opacity: .6;
+      min-width: 12px
+    }
+
+    #wsel button.on {
+      color: #221405;
+      text-shadow: none;
+      background: linear-gradient(180deg, #f0b654, #d98f22);
+      border-color: #ffd97a
+    }
+
+    #wsel button.on b {
+      opacity: .75
+    }
+
+    body.mobile #sb {
+      right: auto;
+      left: max(14px, env(safe-area-inset-left));
+      top: calc(max(10px, env(safe-area-inset-top)) + 62px);
+      width: 166px
+    }
+
+    body.mobile #slots {
+      display: none
+    }
+
+    /* yatay telefonda silah secici ust sirada ince durur */
+    @media (max-height: 500px) {
+      #wsel {
+        flex-direction: row;
+        top: max(8px, env(safe-area-inset-top))
+      }
+
+      #wsel button {
+        min-width: 0;
+        padding: 8px 10px
+      }
+    }
+
     /* ---------- YENİ MENÜ / LOBİ / ESC ARAYÜZÜ ---------- */
     #menu {
       background: radial-gradient(circle at 50% 22%, #463321, #120f0b 72%);
@@ -1143,6 +1215,11 @@
     <div id="touch" hidden>
       <div id="movePad"><div id="stickBase"></div><div id="stickKnob"></div></div>
       <div id="lookPad"></div>
+      <div id="wsel">
+        <button type="button" data-w="rifle"><b>1</b>M4A4</button>
+        <button type="button" data-w="pistol"><b>2</b>TABANCA</button>
+        <button type="button" data-w="knife"><b>3</b>BIÇAK</button>
+      </div>
       <button class="tbtn" id="tFire" type="button">ATEŞ</button>
       <button class="tbtn small" id="tJump" type="button">ZIPLA</button>
       <button class="tbtn small" id="tCrouch" type="button">EĞİL</button>
