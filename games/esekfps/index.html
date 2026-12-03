@@ -1599,6 +1599,8 @@
     }
     function well(x, z) {
       const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.28, 1.15, 14, 1, true), new THREE.MeshLambertMaterial({map: texStone, side: THREE.DoubleSide}));
+      const innerRing = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 1.13, 14, 1, true), new THREE.MeshLambertMaterial({map: texStone, side: THREE.BackSide}));
+      innerRing.position.set(x, .58, z); innerRing.castShadow = innerRing.receiveShadow = true; S.add(innerRing);
       ring.position.set(x, .58, z); ring.castShadow = ring.receiveShadow = true; S.add(ring);
       const wat = new THREE.Mesh(new THREE.CircleGeometry(1.1, 14), MB(0x123446));
       wat.rotation.x = -Math.PI / 2; wat.position.set(x, .5, z); S.add(wat);
