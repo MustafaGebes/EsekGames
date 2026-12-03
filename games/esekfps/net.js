@@ -522,6 +522,7 @@
         A.Quality.apply(S.quality === "auto" ? "medium" : S.quality);
         $("chat").hidden = false;
         renderChat();
+        if (typeof A.ensureAudio === "function") A.ensureAudio();
         if (S.ctrl === "mobile") {
             A.touchActive = true;
             $("touch").hidden = false;
@@ -592,6 +593,7 @@
         $("chat").hidden = false;
         renderChat();
         A.Quality.apply("medium");
+        if (typeof A.ensureAudio === "function") A.ensureAudio();
         if (S.ctrl === "mobile") {
             $("menu").hidden = true;
             $("hud").hidden = false;
@@ -620,6 +622,7 @@
             sheet(null);
             $("menu").hidden = true;
             $("hud").hidden = false;
+            if (typeof ARENA().ensureAudio === "function") ARENA().ensureAudio();
             ARENA().touchActive = true;
             $("touch").hidden = false;
         } else {

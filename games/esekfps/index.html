@@ -2343,8 +2343,14 @@
     const locked = () => document.pointerLockElement === R.domElement;
     let netMode = false; // online maçta yeniden doğmayı sunucu yönetir
     let touchActive = false; // mobil kontrolde kilit yok: update() doğrudan çalışır
+    function ensureAudio() {
+      if (!AC) {
+        try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      }
+      if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+    }
     const startLock = () => {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      ensureAudio();
       try {const p = R.domElement.requestPointerLock(); if (p && p.catch) p.catch(() => {})} catch (e) {}
     };
     $('play').onclick = () => {if (window.ARENA_UI) window.ARENA_UI.openServers(); else startLock()};
@@ -2513,7 +2519,7 @@
     };
     const ARENA = {
       R, S, cam, P, k, WEAPONS, solids, bots, donkey, pickSafeSpawn, blocked, groundAt,
-      damagePlayer, respawnPlayer, spawnBullet, impactFx, startLock, locked, Quality,
+      damagePlayer, respawnPlayer, spawnBullet, impactFx, startLock, ensureAudio, locked, Quality,
       reload, switchTo, cycleWeapon, startInspect,
       setFire(on) {mouseDown = !!on; if (on) firePressed = true},
       remotes: [],
