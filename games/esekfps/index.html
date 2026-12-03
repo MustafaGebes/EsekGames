@@ -1985,7 +1985,7 @@
       if (d > 1) {
         const nx = b.g.position.x + dx / d * 1.9 * dt, nz = b.g.position.z + dz / d * 1.9 * dt;
         const gy = groundAt(nx, nz, b.g.position.y);
-        if (blocked(nx, nz, .8, gy)) b.t = 0; else {b.g.position.x = nx; b.g.position.z = nz; b.g.position.y = lerp(b.g.position.y, gy, Math.min(1, dt * 12))}
+        if (blocked(nx, nz, .7, gy)) b.t = 0; else {b.g.position.x = nx; b.g.position.z = nz; b.g.position.y = lerp(b.g.position.y, gy, Math.min(1, dt * 12))}
         b.g.rotation.y = Math.atan2(-dx, -dz); b.ph += dt * 6; b.legs.forEach((l, i) => l.rotation.x = Math.sin(b.ph + (i % 2 ? 0 : Math.PI) + (i > 1 ? Math.PI / 2 : 0)) * .5)
       }
       // Oyuncu görünür menzildeyse ateş et
@@ -2435,8 +2435,8 @@
       if (P.slide > 0) {P.slide -= dt; const f = Math.max(P.slide / 1.7, 0); vx = P.sdx * (2.5 + 11 * f); vz = P.sdz * (2.5 + 11 * f)}
       else {const sp = P.crouch ? 2.6 : P.sprint ? 8.5 : 5.2; vx = wx * sp; vz = wz * sp}
       const pHeight = (P.crouch || P.slide > 0) ? 1.05 : 1.65;
-      let nx = P.x + vx * dt; if (!blocked(nx, P.z, .4, P.y, pHeight)) P.x = nx;
-      let nz = P.z + vz * dt; if (!blocked(P.x, nz, .4, P.y, pHeight)) P.z = nz;
+      let nx = P.x + vx * dt; if (!blocked(nx, P.z, .35, P.y, pHeight)) P.x = nx;
+      let nz = P.z + vz * dt; if (!blocked(P.x, nz, .35, P.y, pHeight)) P.z = nz;
       P.gy = groundAt(P.x, P.z, P.y);
       if (k.Space && ground) {P.vy = 7.8; P.slide = 0}
       P.vy -= 24 * dt; P.y += P.vy * dt;
