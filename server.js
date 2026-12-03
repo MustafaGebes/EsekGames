@@ -23,10 +23,18 @@ const wss = new WebSocket.Server({ noServer: true });
 // Yuklenene kadar WebSocket upgrade istekleri 503 doner.
 let futbol = null;
 
+// Esek Arena FPS lobi/mac sunucusu (games/esekfps/arena-server.js)
+const { createArena } = require("./games/esekfps/arena-server");
+const arenaFps = createArena();
+
 server.on("upgrade", (req, socket, head) => {
     const requestPath = String(req.url || "").split("?")[0];
     if (requestPath === "/games/esekus" || requestPath.startsWith("/games/esekus/")) {
         socket.end("HTTP/1.1 410 Gone\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+        return;
+    }
+    if (requestPath === "/games/esekfps/ws" || requestPath.startsWith("/games/esekfps/ws/")) {
+        arenaFps.handleUpgrade(req, socket, head);
         return;
     }
     if (requestPath === "/games/futbol/ws" || requestPath.startsWith("/games/futbol/ws/")) {

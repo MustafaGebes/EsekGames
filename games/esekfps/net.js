@@ -1,0 +1,740 @@
+/* Eşek Arena FPS - istemci ağ katmanı, lobi arayüzü, uzak oyuncular, kalite kontrolü */
+(function () {
+    "use strict";
+
+    const $ = (id) => document.getElementById(id);
+    const WS_URL = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/games/esekfps/ws";
+    const SHEETS = ["menu", "servers", "create", "loading", "pause", "result"];
+
+    let ws = null;
+    let wsReady = false;
+    let stateTimer = 0;
+    let banner = null;
+    let resultUntil = 0;
+
+    const S = {
+        me: null,
+        lobby: null,
+        list: [],
+        remotes: new Map(),
+        joined: false,
+        inGame: false,
+        quality: "auto",
+        cfg: { max: 2, mode: "time", limit: 5 }
+    };
+
+    const ARENA = () => window.ARENA;
+
+    function escapeHtml(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    /* ---------- ekran yönetimi ---------- */
+
+    function sheet(id) {
+        for (const k of SHEETS) {
+            const el = $(k);
+            if (el) el.hidden = k !== id;
+        }
+    }
+
+    function toast(txt) {
+        const el = $("feed");
+        if (!el) return;
+        const d = document.createElement("div");
+        d.textContent = txt;
+        el.appendChild(d);
+        setTimeout(() => d.remove(), 5000);
+        while (el.children.length > 5) el.firstElementChild.remove();
+    }
+
+    function setBanner(title, ms, note) {
+        banner = title ? { title, until: ms > 0 ? performance.now() + ms : 0, note: note || "" } : null;
+        const el = $("banner");
+        if (!el) return;
+        el.hidden = !banner;
+        if (banner) el.innerHTML = "<span>" + escapeHtml(title) + "</span><small></small>";
+    }
+
+    function updateBanner() {
+        if (!banner) return;
+        const el = $("banner");
+        const sm = el.querySelector("small");
+        if (!banner.until) {
+            if (sm) sm.textContent = banner.note;
+            return;
+        }
+        const left = Math.max(0, Math.ceil((banner.until - performance.now()) / 1000));
+        if (sm) sm.textContent = (banner.note ? banner.note + " • " : "") + left + " saniye";
+        if (left <= 0) setBanner(null);
+    }
+
+    /* ---------- bağlantı ---------- */
+
+    function send(msg) {
+        if (ws && ws.readyState === 1) {
+            try {
+                ws.send(JSON.stringify(msg));
+            } catch (e) {}
+        }
+    }
+
+    function connect() {
+        if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+        try {
+            ws = new WebSocket(WS_URL);
+        } catch (e) {
+            wsReady = false;
+            renderList();
+            return;
+        }
+        ws.onopen = function () {
+            wsReady = true;
+            send({ t: "browse" });
+            renderList();
+        };
+        ws.onmessage = function (ev) {
+            let m;
+            try {
+                m = JSON.parse(ev.data);
+            } catch (e) {
+                return;
+            }
+            handle(m);
+        };
+        ws.onclose = function () {
+            wsReady = false;
+            if (S.joined) {
+                leaveLobby(false);
+                toast("Sunucu bağlantısı koptu");
+            }
+            renderList();
+        };
+        ws.onerror = function () {
+            wsReady = false;
+            renderList();
+        };
+    }
+
+    /* ---------- gelen mesajlar ---------- */
+
+    function handle(m) {
+        switch (m.t) {
+            case "lobbies":
+                S.list = Array.isArray(m.list) ? m.list : [];
+                if (!$("servers").hidden) renderList();
+                break;
+            case "joined":
+                S.me = m.you;
+                S.lobby = m.lobby;
+                S.joined = true;
+                showLoading();
+                break;
+            case "lobby":
+                S.lobby = m.lobby;
+                renderScoreboard();
+                renderMatchbar();
+                renderPauseInfo();
+                if (S.lobby.state === "waiting" && S.joined) {
+                    setBanner("RAKİP BEKLENİYOR", 0, "Lobi " + S.lobby.count + "/" + S.lobby.max + " • 2. oyuncu gelince başlar");
+                }
+                break;
+            case "count":
+                setBanner("OYUN BAŞLIYOR", (m.secs || 10) * 1000, "Oyun 10 saniye sonra başlayacak");
+                break;
+            case "start":
+                hideResult();
+                setBanner("MAÇ BAŞLADI", 2200, "");
+                ARENA().respawnPlayer(); // her tur başında can/cephane tam
+                renderMatchbar();
+                break;
+            case "snap":
+                syncRemotes(m.d || []);
+                S.scores = m.s || [];
+                renderScoreboard();
+                break;
+            case "dmg":
+                ARENA().damagePlayer(m.amount, { x: m.x, z: m.z }, m.name);
+                break;
+            case "kill":
+                toast(escapeHtml(m.killer) + " → " + escapeHtml(m.victim));
+                break;
+            case "respawn":
+                ARENA().respawnPlayer();
+                break;
+            case "end":
+                showResult(m);
+                setBanner(null);
+                break;
+            case "err":
+                toast(m.msg || "Hata");
+                if (!S.joined) {
+                    $("loadTxt").textContent = m.msg || "Bağlanılamadı";
+                    $("enterBtn").hidden = true;
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    /* ---------- uzak oyuncular ---------- */
+
+    function syncRemotes(rows) {
+        const A = ARENA();
+        const seen = new Set();
+        for (const row of rows) {
+            const id = row[0], x = row[1], y = row[2], z = row[3], yaw = row[4], dead = !!row[6];
+            if (id === S.me) continue;
+            seen.add(id);
+            let r = S.remotes.get(id);
+            if (!r) {
+                r = A.donkey(S.remotes.size);
+                r.g.traverse(function (o) {
+                    delete o.userData.bot;
+                    o.userData.remote = r;
+                });
+                r.id = id;
+                r.dead = false;
+                r.ph = 0;
+                r.t = { x: x, y: y, z: z, yaw: yaw };
+                r.g.position.set(x, y, z);
+                S.remotes.set(id, r);
+                A.remotes.push(r);
+            }
+            r.t.x = x;
+            r.t.y = y;
+            r.t.z = z;
+            r.t.yaw = yaw;
+            if (dead !== r.dead) {
+                r.dead = dead;
+                r.g.visible = !dead;
+            }
+        }
+        for (const pair of [...S.remotes]) {
+            const id = pair[0], r = pair[1];
+            if (seen.has(id)) continue;
+            A.S.remove(r.g);
+            const i = A.remotes.indexOf(r);
+            if (i >= 0) A.remotes.splice(i, 1);
+            S.remotes.delete(id);
+        }
+    }
+
+    /* ---------- HUD ---------- */
+
+    function meRow() {
+        if (!S.lobby) return null;
+        return (S.lobby.players || []).find((p) => p.id === S.me) || null;
+    }
+
+    function renderMatchbar() {
+        const l = S.lobby;
+        const bar = $("matchbar");
+        if (!l || !S.inGame) {
+            if (bar) bar.hidden = true;
+            return;
+        }
+        bar.hidden = false;
+        $("mbMode").textContent = l.mode === "time" ? "SÜRE " + l.limit + " dk" : "KİLL " + l.limit;
+        const me = meRow();
+        $("mbScore").innerHTML = "Kill: <b>" + (me ? me.kills : 0) + "</b>";
+        updateTimer();
+    }
+
+    function updateTimer() {
+        const l = S.lobby;
+        if (!l || !S.inGame) return;
+        const el = $("mbTimer");
+        if (l.state === "playing" && l.mode === "time" && l.endsAt) {
+            const left = Math.max(0, Math.ceil((l.endsAt - Date.now()) / 1000));
+            const mm = String(Math.floor(left / 60)).padStart(2, "0");
+            const ss = String(left % 60).padStart(2, "0");
+            el.textContent = mm + ":" + ss;
+        } else if (l.state === "playing" && l.mode === "kill") {
+            el.textContent = "İLK " + l.limit + " KİLL";
+        } else if (l.state === "countdown") {
+            el.textContent = "BAŞLIYOR";
+        } else {
+            el.textContent = "BEKLİYOR";
+        }
+    }
+
+    function renderScoreboard() {
+        const l = S.lobby;
+        const sb = $("sb");
+        if (!l || !S.inGame) {
+            if (sb) sb.hidden = true;
+            return;
+        }
+        sb.hidden = false;
+        const full = l.count >= l.max;
+        const me = meRow();
+        const rows = (l.players || [])
+            .slice()
+            .sort((a, b) => b.kills - a.kills)
+            .map(
+                (p) =>
+                    '<div class="prow' +
+                    (p.id === S.me ? " me" : "") +
+                    '"><span>' +
+                    escapeHtml(p.name) +
+                    "</span><span>" +
+                    p.kills +
+                    "/" +
+                    p.deaths +
+                    "</span></div>"
+            )
+            .join("");
+        sb.innerHTML =
+            '<div class="sbh"><span>' +
+            escapeHtml(l.name) +
+            "</span><span>" +
+            l.count +
+            "/" +
+            l.max +
+            "</span></div>" +
+            rows +
+            '<div class="sbnote">' +
+            (full ? "Lobi DOLU" : "Yer var: " + (l.max - l.count)) +
+            " • " +
+            (l.state === "playing" ? "Oynanıyor" : l.state === "countdown" ? "Başlıyor" : l.state === "ended" ? "Bitti" : "Bekleniyor") +
+            (me && me.dead ? " • Öldün" : "") +
+            "</div>";
+    }
+
+    function renderPauseInfo() {
+        const l = S.lobby;
+        const el = $("pauseInfo");
+        if (!el) return;
+        if (!l) {
+            el.textContent = "Lobide değilsin.";
+            return;
+        }
+        const mode = l.mode === "time" ? "Süre " + l.limit + " dk" : "Kill " + l.limit;
+        el.textContent = "Lobi: " + l.name + " • " + l.count + "/" + l.max + " kişi • " + mode + (l.count >= l.max ? " • DOLU" : "");
+    }
+
+    function showResult(m) {
+        const el = $("result");
+        if (!el) return;
+        $("resultTitle").textContent = m.reason === "time" ? "Süre Doldu" : "Kill Sınırına Ulaşıldı";
+        const list = (m.ranking || [])
+            .slice(0, 10)
+            .map(
+                (p, i) =>
+                    '<div class="rank"><span class="no">' +
+                    (i + 1) +
+                    '.</span><span>' +
+                    escapeHtml(p.name) +
+                    '</span><span class="k">' +
+                    p.kills +
+                    " kill</span></div>"
+            )
+            .join("");
+        $("resultList").innerHTML = list || '<p class="hint">Bu maçta oyuncu yoktu.</p>';
+        resultUntil = performance.now() + (m.restartIn || 10) * 1000;
+        $("resultSub").textContent = (m.restartIn || 10) + " saniye sonra oyun başlayacak";
+        el.hidden = false;
+    }
+
+    function hideResult() {
+        const el = $("result");
+        if (el) el.hidden = true;
+        resultUntil = 0;
+    }
+
+    /* ---------- lobi listesi ---------- */
+
+    function renderList() {
+        const wrap = $("serverList");
+        if (!wrap) return;
+        if (!wsReady) {
+            wrap.innerHTML =
+                '<div class="lrow"><div><div class="nm">Sunucuya bağlanılamadı</div><div class="meta">Ağ yoksa "tek başına" ile oynayabilirsin.</div></div></div>';
+            return;
+        }
+        if (!S.list.length) {
+            wrap.innerHTML = '<div class="lrow"><div><div class="nm">Açık lobi yok</div><div class="meta">İlk lobiyi sen kur.</div></div></div>';
+            return;
+        }
+        wrap.innerHTML = S.list
+            .map(function (l) {
+                const full = l.count >= l.max;
+                const st =
+                    l.state === "playing"
+                        ? '<span class="pill play">OYUNDA</span>'
+                        : l.state === "ended" || l.state === "countdown"
+                        ? '<span class="pill wait">BAŞLIYOR</span>'
+                        : '<span class="pill wait">BEKLİYOR</span>';
+                const mode = l.mode === "time" ? l.limit + " dk" : l.limit + " kill";
+                return (
+                    '<div class="lrow" data-join="' +
+                    l.id +
+                    '"' +
+                    (full ? ' style="opacity:.55;cursor:not-allowed"' : "") +
+                    '><div><div class="nm">' +
+                    escapeHtml(l.name) +
+                    '</div><div class="meta">' +
+                    mode +
+                    " • " +
+                    l.count +
+                    "/" +
+                    l.max +
+                    ' kişi</div></div><div class="sp">' +
+                    (full ? '<span class="pill full">DOLU</span>' : st) +
+                    "</div></div>"
+                );
+            })
+            .join("");
+        for (const row of wrap.querySelectorAll("[data-join]")) {
+            row.onclick = function () {
+                const lobby = S.list.find((x) => x.id === row.dataset.join);
+                if (!lobby || lobby.count >= lobby.max) return;
+                send({ t: "join", id: lobby.id });
+                showLoading("Lobiye bağlanılıyor…");
+            };
+        }
+    }
+
+    /* ---------- oyun akışı ---------- */
+
+    function showLoading(txt) {
+        sheet("loading");
+        $("loadTxt").textContent = txt || "Sunucuya bağlanıyor…";
+        $("enterBtn").hidden = true;
+        setTimeout(function () {
+            if (S.joined && $("loading").hidden === false) $("enterBtn").hidden = false;
+        }, 700);
+    }
+
+    function enterArena() {
+        const A = ARENA();
+        if (!S.joined) return;
+        A.netMode = true;
+        S.inGame = true;
+        sheet(null);
+        $("menu").hidden = true;
+        $("hud").hidden = false;
+        $("matchbar").hidden = false;
+        $("sb").hidden = false;
+        hideResult();
+        A.Quality.apply(S.quality === "auto" ? "medium" : S.quality);
+        A.startLock();
+        renderMatchbar();
+        renderScoreboard();
+        if (!stateTimer) stateTimer = setInterval(pushState, 66);
+    }
+
+    function pushState() {
+        if (!S.joined) return;
+        const P = ARENA().P;
+        send({ t: "state", x: P.x, y: P.y, z: P.z, yaw: P.yaw, pitch: P.pitch, hp: P.hp });
+    }
+
+    function clearRemotes() {
+        const A = ARENA();
+        for (const r of S.remotes.values()) A.S.remove(r.g);
+        S.remotes.clear();
+        A.remotes.length = 0;
+    }
+
+    function leaveLobby(goServers) {
+        send({ t: "leave" });
+        if (stateTimer) {
+            clearInterval(stateTimer);
+            stateTimer = 0;
+        }
+        clearRemotes();
+        S.joined = false;
+        S.inGame = false;
+        S.lobby = null;
+        S.me = null;
+        ARENA().netMode = false;
+        setBanner(null);
+        hideResult();
+        $("hud").hidden = true;
+        $("matchbar").hidden = true;
+        $("sb").hidden = true;
+        $("feed").innerHTML = "";
+        if (goServers !== false) {
+            sheet("servers");
+            connect();
+        } else {
+            sheet("menu");
+        }
+    }
+
+    function offlinePlay() {
+        const A = ARENA();
+        S.joined = false;
+        S.inGame = true;
+        S.lobby = null;
+        A.netMode = false;
+        sheet(null);
+        A.startLocal();
+        A.Quality.apply("medium");
+    }
+
+    /* ---------- ESC / pointer lock ---------- */
+
+    function onLockChange(lockedNow) {
+        if (lockedNow) {
+            sheet(null);
+            $("menu").hidden = true;
+            $("hud").hidden = false;
+            return;
+        }
+        if (S.inGame) {
+            $("hud").hidden = false;
+            renderPauseInfo();
+            sheet("pause");
+            return;
+        }
+        if (S.joined) return; // yükleme ekranı açık kalsın
+        sheet("menu");
+    }
+
+    /* ---------- kalite ---------- */
+
+    let qFrames = 0,
+        qTime = 0,
+        qGood = 0;
+
+    function tickQuality(dt) {
+        if (S.quality !== "auto" || !S.inGame) return;
+        qFrames++;
+        qTime += dt;
+        if (qTime < 2) return;
+        const fps = qFrames / qTime;
+        qFrames = 0;
+        qTime = 0;
+        const A = ARENA();
+        if (fps < 42 && A.Quality.level !== "low") {
+            A.Quality.apply(A.Quality.level === "high" ? "medium" : "low");
+            qGood = 0;
+            toast("Performans modu: " + A.Quality.level);
+        } else if (fps > 58) {
+            qGood++;
+            if (qGood >= 2 && A.Quality.level !== "high") {
+                A.Quality.apply(A.Quality.level === "low" ? "medium" : "high");
+                qGood = 0;
+            }
+        } else {
+            qGood = 0;
+        }
+    }
+
+    /* ---------- lobi kurma formu ---------- */
+
+    function clampInt(v, min, max, fallback) {
+        const n = parseInt(String(v).replace(/[^\d]/g, ""), 10);
+        if (!isFinite(n)) return fallback;
+        return Math.max(min, Math.min(max, n));
+    }
+
+    function cfgMax() {
+        return clampInt($("pVal").textContent, 1, 10, 2);
+    }
+
+    function setMax(v) {
+        S.cfg.max = Math.max(1, Math.min(10, v));
+        $("pVal").textContent = S.cfg.max;
+    }
+
+    function cfgLimitMax() {
+        return S.cfg.mode === "time" ? 20 : 50;
+    }
+
+    function setLimit(v) {
+        const max = cfgLimitMax();
+        S.cfg.limit = Math.max(1, Math.min(max, v));
+        $("limInput").value = S.cfg.limit;
+    }
+
+    function renderMode() {
+        const time = S.cfg.mode === "time";
+        $("modeTime").classList.toggle("on", time);
+        $("modeKill").classList.toggle("on", !time);
+        $("limLabel").textContent = time ? "Süre" : "Kill";
+        $("limUnit").textContent = time ? "dk" : "kill";
+        $("limHint").textContent = time
+            ? "En az 1, en fazla 20 dakika. 20'den büyük yazarsan otomatik 20 olur."
+            : "En az 1, en fazla 50 kill. 50'den büyük yazarsan otomatik 50 olur.";
+        $("limInput").max = time ? 20 : 50;
+        setLimit(clampInt($("limInput").value, 1, cfgLimitMax(), time ? 5 : 10));
+    }
+
+    function bindUI() {
+        $("play").onclick = function () {
+            connect();
+            sheet("servers");
+            renderList();
+        };
+        $("srvBack").onclick = function () {
+            sheet("menu");
+        };
+        $("srvRefresh").onclick = function () {
+            connect();
+            send({ t: "browse" });
+            renderList();
+        };
+        $("srvOffline").onclick = offlinePlay;
+        $("srvCreate").onclick = function () {
+            sheet("create");
+            renderMode();
+        };
+        $("createBack").onclick = function () {
+            sheet("servers");
+        };
+        $("loadCancel").onclick = function () {
+            leaveLobby(true);
+        };
+        $("enterBtn").onclick = enterArena;
+        $("pMinus").onclick = function () {
+            setMax(cfgMax() - 1);
+        };
+        $("pPlus").onclick = function () {
+            setMax(cfgMax() + 1);
+        };
+        $("limMinus").onclick = function () {
+            setLimit(clampInt($("limInput").value, 1, cfgLimitMax(), 1) - 1);
+        };
+        $("limPlus").onclick = function () {
+            setLimit(clampInt($("limInput").value, 1, cfgLimitMax(), 1) + 1);
+        };
+        $("limInput").oninput = function () {
+            const raw = $("limInput").value.replace(/[^\d]/g, "");
+            if (raw === "") return;
+            const n = parseInt(raw, 10);
+            const max = cfgLimitMax();
+            if (n > max) {
+                $("limInput").value = max;
+                S.cfg.limit = max;
+            } else {
+                S.cfg.limit = Math.max(1, n);
+            }
+        };
+        $("limInput").onblur = function () {
+            setLimit(clampInt($("limInput").value, 1, cfgLimitMax(), 1));
+        };
+        $("modeTime").onclick = function () {
+            S.cfg.mode = "time";
+            $("limInput").value = 5;
+            renderMode();
+        };
+        $("modeKill").onclick = function () {
+            S.cfg.mode = "kill";
+            $("limInput").value = 10;
+            renderMode();
+        };
+        $("createGo").onclick = function () {
+            const name = ($("lbName").value || "").trim() || "Eşek Lobisi";
+            const max = cfgMax();
+            const limit = clampInt($("limInput").value, 1, cfgLimitMax(), S.cfg.mode === "time" ? 5 : 10);
+            connect();
+            send({ t: "create", name: name, max: max, mode: S.cfg.mode, limit: limit });
+            showLoading("Lobi kuruluyor…");
+        };
+        $("resume").onclick = function () {
+            ARENA().startLock();
+        };
+        $("leaveLobby").onclick = function () {
+            leaveLobby(true);
+        };
+        $("resultLeave").onclick = function () {
+            leaveLobby(true);
+        };
+        $("qAuto").onclick = function () {
+            setQuality("auto");
+        };
+        $("qHigh").onclick = function () {
+            setQuality("high");
+        };
+        $("qLow").onclick = function () {
+            setQuality("low");
+        };
+        window.addEventListener("keydown", function (e) {
+            if (e.code === "Tab" && S.inGame) e.preventDefault();
+        });
+    }
+
+    function setQuality(q) {
+        S.quality = q;
+        $("qAuto").classList.toggle("on", q === "auto");
+        $("qHigh").classList.toggle("on", q === "high");
+        $("qLow").classList.toggle("on", q === "low");
+        ARENA().Quality.apply(q === "auto" ? "medium" : q);
+    }
+
+    /* ---------- kare döngüsü ---------- */
+
+    let lastT = performance.now();
+    let hudT = 0;
+
+    function frame() {
+        requestAnimationFrame(frame);
+        const now = performance.now();
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        for (const r of S.remotes.values()) {
+            if (r.dead || !r.t) continue;
+            const k = 1 - Math.exp(-dt * 14);
+            const px = r.g.position.x,
+                pz = r.g.position.z;
+            r.g.position.x += (r.t.x - px) * k;
+            r.g.position.y += (r.t.y - r.g.position.y) * k;
+            r.g.position.z += (r.t.z - pz) * k;
+            let d = r.t.yaw - r.g.rotation.y;
+            while (d > Math.PI) d -= Math.PI * 2;
+            while (d < -Math.PI) d += Math.PI * 2;
+            r.g.rotation.y += d * k;
+            if (Math.hypot(r.t.x - r.g.position.x, r.t.z - r.g.position.z) > 0.05) {
+                r.ph = (r.ph || 0) + dt * 7;
+                r.legs.forEach(function (l, i) {
+                    l.rotation.x = Math.sin(r.ph + (i % 2 ? 0 : Math.PI) + (i > 1 ? Math.PI / 2 : 0)) * 0.45;
+                });
+            }
+        }
+
+        updateBanner();
+        hudT += dt;
+        if (hudT > 0.25) {
+            hudT = 0;
+            updateTimer();
+            if (resultUntil) {
+                const left = Math.max(0, Math.ceil((resultUntil - now) / 1000));
+                $("resultSub").textContent = left + " saniye sonra oyun başlayacak";
+                if (!left) resultUntil = 0;
+            }
+        }
+        tickQuality(dt);
+    }
+
+    window.ARENA_UI = {
+        openServers: function () {
+            connect();
+            sheet("servers");
+            renderList();
+        },
+        onLockChange: onLockChange,
+        leaveLobby: leaveLobby
+    };
+
+    function boot() {
+        if (!window.ARENA) {
+            setTimeout(boot, 120);
+            return;
+        }
+        window.ARENA.onRemoteHit = function (r, dmg, part) {
+            if (!S.joined || !r || !r.id) return;
+            send({ t: "hit", target: r.id, dmg: dmg, part: part || "body" });
+        };
+        bindUI();
+        setQuality("auto");
+        requestAnimationFrame(frame);
+        if (location.hash === "#online") window.ARENA_UI.openServers();
+    }
+    boot();
+})();

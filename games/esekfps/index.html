@@ -366,14 +366,435 @@
       color: var(--ac);
       text-shadow: 0 2px 4px #000
     }
+    /* ---------- YENİ MENÜ / LOBİ / ESC ARAYÜZÜ ---------- */
+    #menu {
+      background: radial-gradient(circle at 50% 22%, #463321, #120f0b 72%);
+      gap: 0
+    }
+
+    .brand {
+      font-size: clamp(34px, 7vw, 72px);
+      font-weight: 900;
+      letter-spacing: .07em;
+      color: var(--ac);
+      text-shadow: 0 4px 0 #6b4210, 0 18px 40px rgba(0, 0, 0, .6);
+      line-height: 1
+    }
+
+    .brand small {
+      display: block;
+      font-size: .2em;
+      letter-spacing: .42em;
+      color: #f3e9d2;
+      opacity: .65;
+      margin-top: 10px;
+      text-shadow: none
+    }
+
+    #menu .sub {
+      max-width: 520px;
+      margin: 16px 0 26px;
+      font-size: 14px;
+      line-height: 1.6;
+      opacity: .72
+    }
+
+    .menuBtns {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: min(320px, 80vw)
+    }
+
+    .btn {
+      display: block;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-align: center;
+      text-decoration: none;
+      padding: 14px 22px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform .15s, filter .15s, background .15s
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #f0b654, #d98f22);
+      color: #221405
+    }
+
+    .btn.ghost {
+      background: rgba(255, 255, 255, .06);
+      border-color: rgba(255, 255, 255, .16);
+      color: var(--fg)
+    }
+
+    .btn.danger {
+      background: rgba(214, 60, 60, .16);
+      border-color: rgba(255, 120, 120, .45);
+      color: #ffc9c9
+    }
+
+    .btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px)
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .btn.small {
+      padding: 9px 14px;
+      font-size: 12px;
+      letter-spacing: .07em
+    }
+
+    .sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(6, 5, 4, .78)
+    }
+
+    .panel {
+      width: min(660px, 96vw);
+      max-height: 88vh;
+      overflow: auto;
+      background: linear-gradient(150deg, rgba(33, 45, 60, .98), rgba(12, 17, 24, .98));
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 16px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+      padding: 22px
+    }
+
+    .panel h2 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      letter-spacing: .04em
+    }
+
+    .panel .hint {
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: .62
+    }
+
+    .panel .foot {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 16px;
+      flex-wrap: wrap
+    }
+
+    .lrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .035);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s
+    }
+
+    .lrow:hover {
+      border-color: rgba(255, 212, 59, .5);
+      background: rgba(255, 212, 59, .07)
+    }
+
+    .lrow .nm {
+      font-weight: 700
+    }
+
+    .lrow .meta {
+      font-size: 12px;
+      opacity: .62;
+      margin-top: 2px
+    }
+
+    .lrow .sp {
+      margin-left: auto;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em
+    }
+
+    .pill.wait {
+      background: rgba(255, 212, 59, .16);
+      color: #ffd43b
+    }
+
+    .pill.play {
+      background: rgba(70, 220, 110, .16);
+      color: #6dffa0
+    }
+
+    .pill.full {
+      background: rgba(255, 90, 90, .16);
+      color: #ff9d9d
+    }
+
+    .field {
+      margin-bottom: 14px
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: .12em;
+      opacity: .65;
+      margin-bottom: 7px;
+      text-transform: uppercase
+    }
+
+    .inp {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(0, 0, 0, .35);
+      color: var(--fg);
+      font: inherit;
+      font-size: 16px;
+      outline: none
+    }
+
+    .inp:focus {
+      border-color: rgba(255, 212, 59, .6)
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .step {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .08);
+      color: var(--fg);
+      cursor: pointer
+    }
+
+    .step:hover {
+      background: rgba(255, 212, 59, .18);
+      border-color: rgba(255, 212, 59, .5)
+    }
+
+    .seg {
+      display: flex;
+      gap: 8px
+    }
+
+    .seg button {
+      flex: 1;
+      padding: 12px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .05);
+      color: var(--fg);
+      font: inherit;
+      font-weight: 800;
+      letter-spacing: .08em;
+      cursor: pointer
+    }
+
+    .seg button.on {
+      background: rgba(232, 163, 61, .22);
+      border-color: #e8a33d;
+      color: #ffdf9e
+    }
+
+    .spin {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, .16);
+      border-top-color: var(--ac);
+      animation: sp 1s linear infinite
+    }
+
+    @keyframes sp {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    #matchbar {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(8, 10, 14, .62);
+      border: 1px solid rgba(255, 255, 255, .12);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      white-space: nowrap
+    }
+
+    #matchbar b {
+      color: var(--ac)
+    }
+
+    #sb {
+      position: fixed;
+      right: max(14px, env(safe-area-inset-right));
+      top: calc(max(10px, env(safe-area-inset-top)) + 56px);
+      width: 208px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(8, 10, 14, .55);
+      border: 1px solid rgba(255, 255, 255, .1);
+      font-size: 12px
+    }
+
+    #sb .sbh {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      letter-spacing: .08em;
+      opacity: .75;
+      margin-bottom: 6px
+    }
+
+    #sb .prow {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 0;
+      opacity: .9
+    }
+
+    #sb .prow.me {
+      color: #ffd97a;
+      font-weight: 800
+    }
+
+    #sb .sbnote {
+      margin-top: 6px;
+      font-size: 11px;
+      opacity: .55
+    }
+
+    #feed {
+      position: fixed;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: 120px;
+      width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+      font-size: 12px
+    }
+
+    #feed div {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(8, 10, 14, .62);
+      border: 1px solid rgba(255, 255, 255, .1)
+    }
+
+    #banner {
+      position: fixed;
+      left: 50%;
+      top: 32%;
+      transform: translateX(-50%);
+      text-align: center;
+      font-size: clamp(18px, 3.4vw, 30px);
+      font-weight: 900;
+      letter-spacing: .1em;
+      color: #ffd97a;
+      text-shadow: 0 4px 18px #000;
+      pointer-events: none
+    }
+
+    #banner small {
+      display: block;
+      font-size: 13px;
+      letter-spacing: .06em;
+      opacity: .75;
+      margin-top: 6px;
+      font-weight: 600
+    }
+
+    #result .rank {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .08);
+      margin-bottom: 8px;
+      font-size: 14px
+    }
+
+    #result .rank .no {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ac);
+      min-width: 30px
+    }
+
+    #result .rank .k {
+      margin-left: auto;
+      font-weight: 800
+    }
+
+    #deadline {
+      font-size: 12px;
+      opacity: .6
+    }
   </style>
 </head>
 
 <body>
   <div id="menu">
-    <h1>EŞEK ARENA</h1>
-    <p>Eşek komando, M4A4 ve gerçekçi bir arena. Arena artık tamamen senin.</p>
-    <button id="play">OYNA</button>
+    <div class="brand">EŞEK ARENA<small>ONLINE FPS</small></div>
+    <p class="sub">Eşek komando, M4A4, tabanca ve bıçak. Lobi kur, arkadaşlarını çağır, arenada hepsini biç.</p>
+    <div class="menuBtns">
+      <button class="btn primary" id="play">OYNA</button>
+      <a class="btn ghost" id="exitGame" href="/">OYUNDAN ÇIK</a>
+    </div>
     <div class="keys">
       <span><b>W A S D</b> hareket</span><span><b>Fare</b> nişan / <b>Sol tık</b> ateş</span>
       <span><b>Shift</b> koş</span><span><b>Boşluk</b> zıpla</span>
@@ -383,6 +804,102 @@
       <span><b>Esc</b> menü</span>
     </div>
   </div>
+  <div class="sheet" id="servers" hidden>
+    <div class="panel">
+      <h2>Sunucular</h2>
+      <p class="hint">Açık bir lobiye katıl ya da kendi lobini kur.</p>
+      <div id="serverList"><div class="lrow"><div class="nm">Bağlanıyor…</div></div></div>
+      <div class="foot">
+        <button class="btn ghost small" id="srvOffline">TEK BAŞINA (ÇEVRİMDIŞI)</button>
+        <button class="btn ghost small" id="srvRefresh">YENİLE</button>
+        <button class="btn ghost small" id="srvBack">GERİ</button>
+        <button class="btn primary small" id="srvCreate">LOBİ OLUŞTUR</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="create" hidden>
+    <div class="panel">
+      <h2>Lobi Oluştur</h2>
+      <p class="hint">Oyuncu sayısını ve bitiş koşulunu seç. 1 kişi seçersen maç tek başına başlar.</p>
+      <div class="field">
+        <label for="lbName">Lobi adı</label>
+        <input class="inp" id="lbName" maxlength="22" placeholder="Örn. Eşek Sürüsü" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Oyuncu sayısı (en az 1, en fazla 10)</label>
+        <div class="stepper">
+          <button class="step" id="pMinus" type="button">−</button>
+          <div class="inp" id="pVal" style="width:78px;text-align:center;font-size:24px;font-weight:800">2</div>
+          <button class="step" id="pPlus" type="button">+</button>
+          <div style="font-size:12px;opacity:.6">kişi</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Bitiş koşulu</label>
+        <div class="seg">
+          <button id="modeTime" class="on" type="button">SÜRE</button>
+          <button id="modeKill" type="button">KİLL</button>
+        </div>
+      </div>
+      <div class="field">
+        <label id="limLabel">Süre</label>
+        <div class="stepper">
+          <div id="limUnit" style="font-size:14px;font-weight:700;opacity:.75;min-width:34px">dk</div>
+          <button class="step" id="limMinus" type="button">−</button>
+          <input class="inp" id="limInput" inputmode="numeric" value="5" style="width:92px;text-align:center;font-size:24px;font-weight:800;padding:9px">
+          <button class="step" id="limPlus" type="button">+</button>
+        </div>
+        <p class="hint" id="limHint" style="margin:8px 0 0">En az 1, en fazla 20 dakika. Fazlası otomatik 20'ye yuvarlanır.</p>
+      </div>
+      <div class="foot">
+        <button class="btn ghost small" id="createBack">GERİ</button>
+        <button class="btn primary" id="createGo">LOBİ KUR</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="loading" hidden>
+    <div class="panel" style="width:min(420px,92vw);text-align:center">
+      <div class="spin" style="margin:6px auto 18px"></div>
+      <h2 style="font-size:20px">Lobiye Bağlanılıyor…</h2>
+      <p class="hint" id="loadTxt">Sunucuya bağlanıyor</p>
+      <button class="btn primary" id="enterBtn" style="width:100%;margin-top:6px" hidden>ARENAYA GİR</button>
+      <button class="btn ghost small" id="loadCancel" style="margin-top:10px">İPTAL</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="pause" hidden>
+    <div class="panel" style="width:min(400px,94vw)">
+      <h2>Oyun Duraklatıldı</h2>
+      <p class="hint" id="pauseInfo">Lobi: —</p>
+      <div class="field">
+        <label>Grafik kalitesi (zayıf bilgisayarlar için DÜŞÜK)</label>
+        <div class="seg">
+          <button id="qAuto" class="on" type="button">OTOMATİK</button>
+          <button id="qHigh" type="button">YÜKSEK</button>
+          <button id="qLow" type="button">DÜŞÜK</button>
+        </div>
+      </div>
+      <div class="foot" style="flex-direction:column;align-items:stretch;gap:10px">
+        <button class="btn primary" id="resume">DEVAM ET</button>
+        <button class="btn ghost" id="leaveLobby">LOBİDEN ÇIK</button>
+        <a class="btn danger" id="pauseExit" href="/">SİTEYE DÖN</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="result" hidden>
+    <div class="panel" style="width:min(520px,94vw)">
+      <h2 id="resultTitle">Maç Bitti</h2>
+      <p class="hint" id="resultSub">10 saniye sonra oyun başlayacak</p>
+      <div id="resultList"></div>
+      <div class="foot">
+        <button class="btn ghost small" id="resultLeave">LOBİDEN ÇIK</button>
+      </div>
+    </div>
+  </div>
+
   <div id="hud" hidden>
     <div id="shield-vig"></div>
     <div class="dmg-edge" id="dmg-top"></div>
@@ -408,6 +925,10 @@
         data-s="knife">3 BIÇAK</span></div>
     <div id="wname">M4A4</div>
     <div id="ammo">30 <small>/ 90</small></div>
+    <div id="matchbar" hidden><span id="mbMode">—</span><span id="mbTimer">—</span><span id="mbScore">0 kill</span></div>
+    <div id="sb" hidden></div>
+    <div id="feed"></div>
+    <div id="banner" hidden></div>
     <div id="death" hidden>
       <h2 id="death-msg">Öldürüldün!</h2>
       <p id="death-sub">Yeniden doğuluyor: 3.0s</p>
@@ -1229,6 +1750,7 @@
 
     /* ---------- MERMİ İZİ, KOVAN, ÇARPMA VE KURŞUN DELİĞİ ---------- */
     const ray = new THREE.Raycaster(), fx = [], bullets = [], casings = [], decals = [], tmp = new THREE.Vector3();
+    let FX_CAP = 44; // düşük kalitede efekt/decal sınırı
     function addFx(m, life, opt = {}) {
       const o0 = m.material && m.material.opacity != null ? m.material.opacity : 1;
       S.add(m); fx.push({m, life, max: life, o0, v: opt.v || null, grav: opt.grav || 0, grow: opt.grow || 0});
@@ -1267,7 +1789,7 @@
     const holeGeo = new THREE.PlaneGeometry(.3, .3);
     function impactFx(point, normal, kind = 'dust') {
       const blood = kind === 'blood';
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < (FX_CAP < 20 ? 4 : 8); i++) {
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: softTex, color: blood ? 0xb01818 : (i % 2 ? 0xfff0bb : 0xff9a2e), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false}));
         sp.position.copy(point);
         const s = rnd(.05, .13); sp.scale.set(s, s, 1);
@@ -1281,7 +1803,7 @@
       h.position.copy(point).addScaledVector(normal, .012);
       h.lookAt(point.clone().add(normal)); h.rotation.z = rnd(0, 6.3);
       S.add(h); decals.push(h);
-      if (decals.length > 44) S.remove(decals.shift());
+      if (decals.length > FX_CAP) S.remove(decals.shift());
     }
     // Kovan fırlatma
     const shellGeo = new THREE.CylinderGeometry(.011, .012, .044, 6), shellMat = M(0xc7a03a);
@@ -1315,12 +1837,19 @@
       swing.hit = true; cam.updateMatrixWorld(true);
       const d = new THREE.Vector3(); cam.getWorldDirection(d);
       ray.set(cam.position, d); ray.far = 2.7;
-      const hit = ray.intersectObjects(solids.concat(bots.map(b => b.g)), true)[0];
+      const hit = ray.intersectObjects(solids.concat(bots.map(b => b.g), ARENA.remotes.map(r => r.g)), true)[0];
       if (!hit) return;
       const nrm = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
       const bot = hit.object.userData.bot;
+      const rp = hit.object.userData.remote;
       let blood = false;
-      if (bot && !bot.dead) {
+      if (rp) { // gerçek oyuncuya bıçak
+        blood = true;
+        const partName = hit.object.userData.part || 'body';
+        const dmg = partName === 'head' ? 130 : partName === 'leg' ? 42 : 64;
+        showHitInfo(`BIÇAK -${dmg}`, partName === 'head');
+        if (ARENA.onRemoteHit) ARENA.onRemoteHit(rp, dmg, partName);
+      } else if (bot && !bot.dead) {
         blood = true;
         const partName = hit.object.userData.part || 'body';
         const dmg = partName === 'head' ? 130 : partName === 'leg' ? 42 : 64;
@@ -1347,12 +1876,23 @@
       const d = new THREE.Vector3(), r = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), u = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
       cam.getWorldDirection(d); d.addScaledVector(r, rnd(-1, 1) * spread).addScaledVector(u, rnd(-1, 1) * spread).normalize();
       ray.set(cam.position, d); ray.far = 110;
-      const hit = ray.intersectObjects(solids.concat(bots.map(b => b.g)), true)[0];
+      const hit = ray.intersectObjects(solids.concat(bots.map(b => b.g), ARENA.remotes.map(r => r.g)), true)[0];
       const end = hit ? hit.point.clone() : cam.position.clone().addScaledVector(d, 110);
       const nrm = hit && hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
       if (hit) {
+        const rp = hit.object.userData.remote;
         let bot = hit.object.userData.bot;
-        if (bot && !bot.dead) {
+        if (rp) { // gerçek oyuncu: hasar sunucuda işlenir
+          const partName = hit.object.userData.part || 'body';
+          const dmg = Math.round((PART_DMG[partName] || 34) * cur.dmgK);
+          const isHs = partName === 'head';
+          $('hud').classList.add(isHs ? 'hs' : 'hit');
+          setTimeout(() => $('hud').classList.remove('hit', 'hs'), 110);
+          showHitInfo(`${PART_LBL[partName]} -${dmg}`, isHs);
+          if (isHs) snd(2600, .09, .32);
+          if (ARENA.onRemoteHit) ARENA.onRemoteHit(rp, dmg, partName);
+          impactFx(end, nrm, 'blood');
+        } else if (bot && !bot.dead) {
           const partName = hit.object.userData.part || 'body';
           const dmg = Math.round((PART_DMG[partName] || 34) * cur.dmgK);
           const isHs = partName === 'head';
@@ -1423,8 +1963,17 @@
     addEventListener('mouseup', e => {if (e.button === 0) mouseDown = false});
     addEventListener('mousemove', e => {if (!locked() || P.dead) return; P.yaw -= e.movementX * .0022; P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - e.movementY * .0022))});
     const locked = () => document.pointerLockElement === R.domElement;
-    $('play').onclick = () => {AC = AC || new (window.AudioContext || window.webkitAudioContext)(); R.domElement.requestPointerLock()};
-    document.addEventListener('pointerlockchange', () => {const l = locked(); $('menu').hidden = l; $('hud').hidden = !l; $('play').textContent = 'OYNA'; if (!l) {mouseDown = false; firePressed = false; for (const c in k) k[c] = false; $('play').textContent = 'DEVAM ET'} });
+    let netMode = false; // online maçta yeniden doğmayı sunucu yönetir
+    const startLock = () => {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      try {const p = R.domElement.requestPointerLock(); if (p && p.catch) p.catch(() => {})} catch (e) {}
+    };
+    $('play').onclick = () => {if (window.ARENA_UI) window.ARENA_UI.openServers(); else startLock()};
+    document.addEventListener('pointerlockchange', () => {
+      const l = locked();
+      if (!l) {mouseDown = false; firePressed = false; for (const c in k) k[c] = false}
+      if (window.ARENA_UI) window.ARENA_UI.onLockChange(l); else {$('menu').hidden = l; $('hud').hidden = !l}
+    });
     addEventListener('resize', () => {R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix()});
 
     /* ---------- GÜNCELLE ---------- */
@@ -1442,7 +1991,7 @@
         cam.position.set(P.x, P.y + P.eye, P.z);
         cam.rotation.set(lerp(cam.rotation.x, -.25, Math.min(1, dt * 6)), P.yaw, lerp(cam.rotation.z, 1.15, Math.min(1, dt * 6)));
         gunRoot.visible = false;
-        if (P.respawnT <= 0) {gunRoot.visible = true; respawnPlayer()}
+        if (P.respawnT <= 0) {gunRoot.visible = true; if (!netMode) respawnPlayer()}
         return;
       }
       gunRoot.visible = true;
@@ -1565,6 +2114,40 @@
       flashLight.intensity = Math.max(0, flashLight.intensity - dt * 34);
       $('st').textContent = RL.on ? 'ŞARJÖR DEĞİŞİYOR' : (!cur.melee && cur.ammo === 0 && cur.reserve === 0) ? 'MERMİ BİTTİ' : '';
     }
+    /* ---------- ONLINE KÖPRÜSÜ + GRAFİK KALİTESİ ---------- */
+    const Quality = {
+      level: 'medium',
+      apply(q) {
+        this.level = q;
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const pr = q === 'high' ? dpr : q === 'low' ? .7 : Math.min(dpr, 1);
+        R.setPixelRatio(pr); R.setSize(innerWidth, innerHeight);
+        const wantShadows = q !== 'low';
+        if (R.shadowMap.enabled !== wantShadows) {
+          R.shadowMap.enabled = wantShadows;
+          S.traverse(o => {const mm = o.material; if (mm) (Array.isArray(mm) ? mm : [mm]).forEach(m => {m.needsUpdate = true})});
+          if (wantShadows) R.shadowMap.needsUpdate = true;
+        }
+        FX_CAP = q === 'low' ? 12 : q === 'medium' ? 26 : 44;
+        return q;
+      }
+    };
+    const ARENA = {
+      R, S, cam, P, k, WEAPONS, solids, bots, donkey, pickSafeSpawn, blocked, groundAt,
+      damagePlayer, respawnPlayer, spawnBullet, impactFx, startLock, locked, Quality,
+      remotes: [],
+      onRemoteHit: null,
+      get cur() {return cur},
+      get netMode() {return netMode},
+      set netMode(v) {netMode = !!v},
+      startLocal() {
+        $('menu').hidden = true; $('hud').hidden = false;
+        $('matchbar').hidden = true; $('sb').hidden = true; $('banner').hidden = true;
+        startLock();
+      }
+    };
+    window.ARENA = ARENA;
+
     R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; // statik sahne: gölge bir kez hesaplanır
     const clock = new THREE.Clock();
     (function loop() {
@@ -1603,6 +2186,7 @@
       R.render(S, cam);
     })();
   </script>
+  <script src="net.js"></script>
 </body>
 
 </html>
