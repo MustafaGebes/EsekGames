@@ -1434,19 +1434,19 @@
         const sh = (h / steps) * (i + 1);
         if (dir === 'N' || dir === 'S') {
           const sd = d2 / steps, sz = z + (dir === 'S' ? 1 : -1) * (-d2 / 2 + sd * (i + .5));
-          box(x, y, sz, w2, sh, sd + .04, mat, true, false, true);
+          box(x, y, sz, w2, sh, sd + .04, mat, true, true, true);
         } else {
           const sw = w2 / steps, sx = x + (dir === 'E' ? 1 : -1) * (-w2 / 2 + sw * (i + .5));
-          box(sx, y, z, sw + .04, sh, d2, mat, true, false, true);
+          box(sx, y, z, sw + .04, sh, d2, mat, true, true, true);
         }
       }
       // Üstte küçük bir iniş (landing) ile platforma geçiş yumuşatılır.
       if (dir === 'E' || dir === 'W') {
         const lx = x + (dir === 'E' ? w / 2 + 0.3 : -w / 2 - 0.3);
-        box(lx, h - 0.12, z, 1.0, 0.12, d, mat, true, false, true);
+        box(lx, h - 0.12, z, 1.0, 0.12, d, mat, true, true, true);
       } else {
         const lz = z + (dir === 'S' ? d / 2 + 0.3 : -d / 2 - 0.3);
-        box(x, h - 0.12, lz, w, 0.12, 1.0, mat, true, false, true);
+        box(x, h - 0.12, lz, w, 0.12, 1.0, mat, true, true, true);
       }
     }
     function palm(x, z, h = 6) {
