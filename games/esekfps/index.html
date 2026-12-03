@@ -1532,8 +1532,8 @@
 
     // 3) KUZEY-DOĞU (+x, -z): KALE BURCU & TAŞ AVLU
     box(38, 0, -38, 18, 3.2, 18, matStone); // Yüksek kale platformu
-    stairs(25, 0, -38, 8, 3.2, 6, 8, 'E', matStone); // Batıdan çıkış merdiveni
-    stairs(38, 0, -25, 6, 3.2, 8, 8, 'N', matStone); // Güneyden çıkış merdiveni
+    stairs(25, 0, -38, 8, 3.2, 6, 10, 'E', matStone); // Batıdan çıkış merdiveni
+    stairs(38, 0, -25, 6, 3.2, 8, 10, 'N', matStone); // Güneyden çıkış merdiveni
     // Burç mazgalları (siper)
     box(38, 3.2, -46.4, 18, 1.3, 1.2, ST); box(46.4, 3.2, -38, 1.2, 1.3, 18, ST);
     box(32, 3.2, -29.6, 6, 1.3, 1.2, ST); box(29.6, 3.2, -32, 1.2, 1.3, 6, ST);
@@ -1906,7 +1906,7 @@
     const RIFLE = buildRifle(), PISTOL = buildPistol(), KNIFE = buildKnife();
     const WEAPONS = {
       rifle: Object.assign(RIFLE, {id: 'rifle', ammo: 30, reserve: 90, reserveMax: 90, magSize: 30, dmgK: 1, delay: 100, auto: true, reloadT: 2.0, spreadK: 1}),
-      pistol: Object.assign(PISTOL, {id: 'pistol', ammo: 12, reserve: 36, reserveMax: 36, magSize: 12, dmgK: 1.25, delay: 175, auto: false, reloadT: 1.4, spreadK: .85}),
+      pistol: Object.assign(PISTOL, {id: 'pistol', ammo: 12, reserve: 36, reserveMax: 36, magSize: 12, dmgK: 0.75, delay: 175, auto: false, reloadT: 1.4, spreadK: .85}),
       knife: Object.assign(KNIFE, {id: 'knife', ammo: 0, reserve: 0, reserveMax: 0, magSize: 0, melee: true, dmgK: 1, delay: 470, auto: false, reloadT: 0, spreadK: 1})
     };
     gunRoot.add(RIFLE.g, PISTOL.g, KNIFE.g);
