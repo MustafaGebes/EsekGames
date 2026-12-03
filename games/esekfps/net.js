@@ -4,7 +4,7 @@
 
     const $ = (id) => document.getElementById(id);
     const WS_URL = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/games/esekfps/ws";
-    const SHEETS = ["menu", "servers", "create", "loading", "pause", "result"];
+    const SHEETS = ["menu", "servers", "create", "loading", "pause", "settings", "result"];
 
     let ws = null;
     let wsReady = false;
@@ -589,7 +589,8 @@
         S.lobby = null;
         A.netMode = false;
         sheet(null);
-        $("chat").hidden = true;
+        $("chat").hidden = false;
+        renderChat();
         A.Quality.apply("medium");
         if (S.ctrl === "mobile") {
             $("menu").hidden = true;
@@ -609,8 +610,6 @@
     }
 
     function showPause() {
-        $("qField").hidden = true;
-        $("settingsBtn").classList.remove("on");
         renderPauseInfo();
         renderChat();
         sheet("pause");
@@ -797,9 +796,10 @@
         };
         $("resume").onclick = resumeGame;
         $("settingsBtn").onclick = function () {
-            const hidden = !$("qField").hidden;
-            $("qField").hidden = hidden;
-            $("settingsBtn").classList.toggle("on", !hidden);
+            sheet("settings");
+        };
+        $("settingsBack").onclick = function () {
+            sheet("pause");
         };
         $("chatSend").onclick = sendChat;
         $("chatInput").addEventListener("keydown", function (e) {

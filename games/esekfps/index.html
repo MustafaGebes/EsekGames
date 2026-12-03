@@ -561,10 +561,11 @@
       opacity: .75
     }
 
+    /* mobilde sol üst sohbete yer açmak için skor tablosu sağda, silah listesinin altında */
     body.mobile #sb {
-      right: auto;
-      left: max(14px, env(safe-area-inset-left));
-      top: calc(max(10px, env(safe-area-inset-top)) + 62px);
+      left: auto;
+      right: max(14px, env(safe-area-inset-right));
+      top: calc(max(10px, env(safe-area-inset-top)) + 172px);
       width: 166px
     }
 
@@ -957,8 +958,7 @@
     #chat {
       position: fixed;
       left: max(12px, env(safe-area-inset-left));
-      top: 50%;
-      transform: translateY(-50%);
+      top: max(14px, env(safe-area-inset-top));
       width: min(300px, 44vw);
       z-index: 5;
       padding: 8px 10px;
@@ -972,6 +972,12 @@
     #chat.active {
       border-color: rgba(255, 212, 59, .6);
       box-shadow: 0 0 0 2px rgba(255, 212, 59, .18)
+    }
+
+    /* mobilde MENÜ butonunun altına in */
+    body.mobile #chat {
+      top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+      width: min(220px, 58vw)
     }
 
     #chatLog {
@@ -1012,20 +1018,21 @@
       font-size: 12px
     }
 
-    /* yatay/kısa ekran: sohbet üst sol köşede, skor tablosu sağ üstte */
+    /* yatay/kısa ekran: sohbet yine üst sol, skor tablosu sağ üstte */
     @media (max-height: 500px) {
       #chat {
-        top: max(8px, env(safe-area-inset-top));
-        bottom: auto;
-        left: calc(max(12px, env(safe-area-inset-left)) + 74px);
-        transform: none;
-        width: min(212px, 42vw);
         padding: 6px 8px
       }
 
       #chatLog {
         max-height: 34px;
         font-size: 11px
+      }
+
+      /* yatayda joystick'in üstüne binmesin: sağa kaydır */
+      body.mobile #chat {
+        left: calc(max(12px, env(safe-area-inset-left)) + 152px);
+        width: min(206px, 38vw)
       }
 
       body.mobile #sb {
@@ -1204,8 +1211,20 @@
     <div class="panel" style="width:min(420px,94vw)">
       <h2>Oyun Duraklatıldı</h2>
       <p class="hint" id="pauseInfo">Lobi: —</p>
-      <div class="field" id="qField" hidden>
-        <label>Grafik kalitesi (zayıf bilgisayarlar için DÜŞÜK)</label>
+      <div class="foot" style="flex-direction:column;align-items:stretch;gap:10px">
+        <button class="btn primary" id="resume">DEVAM ET</button>
+        <button class="btn ghost" id="settingsBtn" type="button">AYARLAR</button>
+        <button class="btn ghost" id="mobileHome" type="button">MENÜYE DÖN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="settings" hidden>
+    <div class="panel" style="width:min(420px,94vw)">
+      <h2>Ayarlar</h2>
+      <p class="hint">Grafik kalitesi zayıf cihazlarda oyunu rahatlatır.</p>
+      <div class="field" id="qField">
+        <label>Grafik kalitesi</label>
         <div class="seg">
           <button id="qAuto" class="on" type="button">OTOMATİK</button>
           <button id="qHigh" type="button">YÜKSEK</button>
@@ -1213,9 +1232,7 @@
         </div>
       </div>
       <div class="foot" style="flex-direction:column;align-items:stretch;gap:10px">
-        <button class="btn primary" id="resume">DEVAM ET</button>
-        <button class="btn ghost" id="settingsBtn" type="button">AYARLAR</button>
-        <button class="btn ghost" id="mobileHome" type="button">MENÜYE DÖN</button>
+        <button class="btn ghost" id="settingsBack" type="button">GERİ</button>
       </div>
     </div>
   </div>
