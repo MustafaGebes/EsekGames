@@ -1427,15 +1427,18 @@
     }
     function stairs(x, y, z, w, h, d, steps, dir, mat) {
       // dir: 'N'(-z), 'S'(+z), 'E'(+x), 'W'(-x) yönüne doğru yükselir
+      // Merdivenler görsel kalır, hareket engellemez (geçilebilir) ama atışa çarpışma verir.
       for (let i = 0; i < steps; i++) {
         const sh = (h / steps) * (i + 1);
+        let m;
         if (dir === 'N' || dir === 'S') {
           const sd = d / steps, sz = z + (dir === 'S' ? 1 : -1) * (-d / 2 + sd * (i + .5));
-          box(x, y, sz, w, sh, sd + .04, mat);
+          m = box(x, y, sz, w, sh, sd + .04, mat, false);
         } else {
           const sw = w / steps, sx = x + (dir === 'E' ? 1 : -1) * (-w / 2 + sw * (i + .5));
-          box(sx, y, z, sw + .04, sh, d, mat);
+          m = box(sx, y, z, sw + .04, sh, d, mat, false);
         }
+        if (m) solids.push(m);
       }
     }
     function palm(x, z, h = 6) {
