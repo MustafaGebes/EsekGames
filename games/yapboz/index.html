@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f0e7">
   <title>Minik Parçalar - Yapboz Oyunu</title>
-  <link rel="icon" type="image/svg+xml" href="assets/yapboz-icon.svg?v=1">
   <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -19,11 +18,8 @@
           <h1 id="menuTitle">Minik <span>Parçalar</span></h1>
           <p class="intro">Parçaları bir araya getir, bu küçük manzaranın sırrını ortaya çıkar. Hazır olduğunda
             başlayalım!</p>
-          <p class="presence-line" data-presence="mine"></p>
-          <div class="menu-actions">
-            <button class="primary-button" id="playButton" type="button">Oyuna başla <span aria-hidden="true">→</span></button>
-            <a class="exit-button" id="exitButton" href="/" aria-label="Yapbozdan çık ve EsekGames ana sayfasına dön">Oyundan çık</a>
-          </div>
+          <button class="primary-button" id="playButton" type="button">Oyuna başla <span
+              aria-hidden="true">→</span></button>
         </div>
         <div class="menu-art" aria-hidden="true">
           <div class="art-glow"></div>
@@ -55,7 +51,9 @@
           <div class="move-counter" id="moveCounter" aria-live="polite">Hamle: 0</div>
         </div>
         <div class="game-stage">
-          <div class="board" id="board" aria-label="3'e 3 yapboz tahtası"></div>
+          <div class="board-viewport">
+            <div class="board" id="board" aria-label="3'e 3 yapboz tahtası"></div>
+          </div>
           <aside class="piece-tray" aria-label="Yapboz parça tepsisi">
             <h2 class="tray-title">Parçaların</h2>
             <p class="tray-hint">Sürükle ya da parçayı seçip tahtadaki yerine dokun.</p>
@@ -101,7 +99,6 @@
   </main>
 
   <script src="game.js" defer></script>
-  <script src="/presence.js" data-game="yapboz"></script>
 </body>
 
 </html>

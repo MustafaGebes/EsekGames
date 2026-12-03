@@ -86,7 +86,148 @@ const scenes = [
   { name: "Deniz feneri", svg: coastalSvg },
   { name: "Sonbahar yolu", svg: autumnSvg }
 ];
+function createScene(name, sky, land, artwork) {
+  return {
+    name,
+    svg: `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+        <defs>
+          <linearGradient id="scene-sky" x2="0" y2="1">
+            <stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/>
+          </linearGradient>
+          <linearGradient id="scene-land" x2="0" y2="1">
+            <stop stop-color="${land[0]}"/><stop offset="1" stop-color="${land[1]}"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="600" fill="url(#scene-sky)"/>
+        ${artwork}
+        <path d="M0 410q130-95 270 0t330-8v198H0z" fill="url(#scene-land)"/>
+        <path d="M0 505q150-72 300 0t300-8v103H0z" fill="${land[1]}" opacity=".78"/>
+      </svg>`
+  };
+}
+scenes.push(
+  createScene("Mor çiçek bahçesi", ["#d5c7ee", "#f7e3bd"], ["#90ad69", "#52794f"], `
+    <circle cx="465" cy="135" r="58" fill="#ffe18b"/>
+    <path d="M0 354q150-95 300 0t300-5v70H0z" fill="#a8bd79"/>
+    <g fill="none" stroke="#477c54" stroke-width="9" stroke-linecap="round">
+      <path d="M110 430v-105m0 54-30-27m30 7 28-34M270 430v-88m0 44-27-25m27 6 25-29M470 430V310m0 65-32-30m32 4 29-34"/>
+    </g>
+    <g fill="#c77db8"><circle cx="110" cy="315" r="17"/><circle cx="270" cy="340" r="17"/><circle cx="470" cy="295" r="17"/></g>
+    <g fill="#f3d87c"><circle cx="110" cy="315" r="7"/><circle cx="270" cy="340" r="7"/><circle cx="470" cy="295" r="7"/></g>`),
+  createScene("Yıldızlar arası yolculuk", ["#18264f", "#594d83"], ["#33385f", "#202641"], `
+    <circle cx="458" cy="142" r="57" fill="#e7d4a0"/>
+    <g fill="#fff5c3"><circle cx="88" cy="100" r="5"/><circle cx="185" cy="182" r="4"/><circle cx="350" cy="75" r="6"/><circle cx="530" cy="263" r="4"/><path d="m268 95 5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/></g>
+    <path d="M205 345 390 260l-20 142-56-42-40 59-7-70z" fill="#f2f0e9"/>
+    <path d="m322 360 28 17-28 41-15-10z" fill="#ee906c"/>
+    <circle cx="328" cy="328" r="18" fill="#8bc9d0"/><path d="M224 355 160 390l40-61zm94 36 42 46-68-22z" fill="#e8896d"/>`),
+  createScene("Kum tepeleri", ["#f3bd83", "#f9e3ad"], ["#d6a45e", "#b87645"], `
+    <circle cx="460" cy="142" r="64" fill="#fff0b0"/>
+    <path d="M0 385q130-140 285 0t315-40v80H0z" fill="#e8bd78"/>
+    <path d="M0 425q180-130 360 0t240-28v55H0z" fill="#cf9959"/>
+    <g fill="#47754f"><path d="M122 423v-95h13v95zm-37-56 43-34-4 17-29 22zm47 20 37-39-5 19-25 28z"/><path d="M430 423v-118h14v118zm-35-70 43-35-3 17-31 25zm48 24 36-39-5 19-24 28z"/></g>
+    <path d="M290 370q25-85 50 0v30h-50z" fill="#9b594c"/>`),
+  createScene("Karlı dağ kulübesi", ["#a9d6e8", "#e7f2ef"], ["#d8e6e2", "#98b6b5"], `
+    <path d="M0 350 140 135l142 215z" fill="#9db8c0"/><path d="m230 350 160-250 190 250z" fill="#7896a0"/>
+    <path d="m110 182 30-47 34 52-32-18zm242-75 38-59 46 61-42-23z" fill="#fff"/>
+    <path d="M175 387h245v126H175z" fill="#b8795b"/><path d="m148 399 151-122 150 122z" fill="#6e5960"/>
+    <path d="M278 443h42v70h-42z" fill="#5b4846"/><rect x="202" y="420" width="38" height="35" fill="#d4f0e5"/><rect x="355" y="420" width="38" height="35" fill="#d4f0e5"/>
+    <g fill="#fff"><circle cx="70" cy="120" r="5"/><circle cx="510" cy="205" r="6"/><circle cx="90" cy="275" r="4"/><circle cx="470" cy="100" r="4"/></g>`),
+  createScene("Renkli balonlar", ["#a8dcec", "#f5e5bb"], ["#8fb776", "#557e56"], `
+    <circle cx="455" cy="130" r="53" fill="#ffe18b"/>
+    <path d="M0 380q150-110 300 0t300-10v70H0z" fill="#b4ce83"/>
+    <g stroke="#75553d" stroke-width="4" fill="none"><path d="M148 210v93m-20-86 20 86 20-86M330 135v105m-22-99 22 99 22-99M470 225v81m-18-74 18 74 18-74"/></g>
+    <ellipse cx="148" cy="185" rx="35" ry="48" fill="#e8896d"/><ellipse cx="330" cy="108" rx="42" ry="54" fill="#8e79bd"/><ellipse cx="470" cy="205" rx="31" ry="43" fill="#e7bf61"/>
+    <path d="m128 302 40 0-5 25h-30zM310 240h40l-5 27h-30zM452 306h36l-4 24h-28z" fill="#8a6549"/>`),
+  createScene("Ormanda kamp", ["#acd9d0", "#f2dfb6"], ["#82a96b", "#456b4d"], `
+    <circle cx="475" cy="120" r="49" fill="#ffdf91"/>
+    <g fill="#39684f"><path d="m45 400 72-185 72 185zm55-82 60-155 62 155zm270 82 75-200 77 200z"/></g>
+    <g fill="#5d875c"><path d="m112 400 65-170 66 170zm280 0 60-160 62 160z"/></g>
+    <path d="m210 430 90-115 90 115z" fill="#d8845f"/><path d="m270 430 30-72 31 72z" fill="#f2d69a"/>
+    <path d="M210 430h180" stroke="#735840" stroke-width="8" stroke-linecap="round"/>
+    <path d="M110 437v-56m-17 26h34m258 24v-55m-17 25h34" stroke="#79593e" stroke-width="7"/>`),
+  createScene("Renkli mercan resifi", ["#9be0dc", "#68b9c4"], ["#edce91", "#d9a86c"], `
+    <circle cx="470" cy="120" r="52" fill="#fff0aa"/>
+    <g fill="none" stroke-linecap="round" stroke-width="16"><path d="M105 440v-90m0 40-35-32m35 18 34-38" stroke="#e8896d"/><path d="M490 442V330m0 50-37-31m37 18 34-40" stroke="#8e79bd"/><path d="M300 440v-66m0 30-26-26m26 12 27-32" stroke="#e7bf61"/></g>
+    <g fill="#f3da8a"><path d="M180 258q42-37 84 0-42 37-84 0zm-15 0 18-17v34z"/><circle cx="241" cy="255" r="4"/><path d="M350 315q34-30 68 0-34 30-68 0zm-13 0 16-14v28z"/><circle cx="403" cy="312" r="4"/></g>
+    <g fill="#d9f3eb" opacity=".8"><circle cx="150" cy="170" r="7"/><circle cx="190" cy="125" r="5"/><circle cx="390" cy="205" r="8"/><circle cx="430" cy="170" r="5"/></g>`),
+  createScene("Kiraz çiçekleri", ["#f4c9d2", "#f7e7c2"], ["#8cac69", "#55744d"], `
+    <circle cx="465" cy="120" r="48" fill="#ffe29a"/>
+    <path d="M0 376q155-90 310 0t290-8v70H0z" fill="#a7bf7e"/>
+    <path d="M88 430q95-115 190 0m-145-58 104 0m-83-37 120 0" fill="none" stroke="#8a644c" stroke-width="12" stroke-linecap="round"/>
+    <path d="M345 432V205m0 85-65-57m65 30 77-68" fill="none" stroke="#765843" stroke-width="19" stroke-linecap="round"/>
+    <g fill="#ef9bb4"><circle cx="280" cy="220" r="32"/><circle cx="340" cy="188" r="36"/><circle cx="405" cy="207" r="37"/><circle cx="300" cy="275" r="29"/><circle cx="390" cy="270" r="30"/></g>
+    <g fill="#fff1d2"><circle cx="280" cy="220" r="8"/><circle cx="340" cy="188" r="8"/><circle cx="405" cy="207" r="8"/><circle cx="300" cy="275" r="7"/><circle cx="390" cy="270" r="7"/></g>`),
+  createScene("Ayçiçeği tarlası", ["#a9d7e2", "#f8e6b2"], ["#8faf58", "#517746"], `
+    <circle cx="460" cy="125" r="57" fill="#ffe08b"/>
+    <path d="M0 370q145-92 295 0t305-5v68H0z" fill="#b2c878"/>
+    <g stroke="#4f8050" stroke-width="9" fill="#e9b945"><path d="M135 445V285m-38 160V340m180 105V260m72 185V325m117 120V280m50 165V350"/></g>
+    <g fill="#f5d365"><circle cx="135" cy="275" r="31"/><circle cx="97" cy="330" r="25"/><circle cx="277" cy="250" r="32"/><circle cx="352" cy="315" r="25"/><circle cx="466" cy="270" r="31"/><circle cx="516" cy="340" r="24"/></g>
+    <g fill="#6c513d"><circle cx="135" cy="275" r="11"/><circle cx="97" cy="330" r="9"/><circle cx="277" cy="250" r="12"/><circle cx="352" cy="315" r="9"/><circle cx="466" cy="270" r="11"/><circle cx="516" cy="340" r="8"/></g>`),
+  createScene("Şelale vadisi", ["#b8dce2", "#e8e5c4"], ["#749a70", "#496e59"], `
+    <path d="M0 355 145 155l130 200zm265 0L420 125l180 230z" fill="#879b8a"/>
+    <path d="m112 200 33-45 33 49-33-18zm247-24 61-51 56 56-59-22z" fill="#f3f0d7"/>
+    <path d="M248 285h105v180H248z" fill="#a9dce1"/><path d="M230 287h140l-28-39h-83z" fill="#e7f3e8"/>
+    <path d="M0 423q142-76 285 0t315-5v58H0z" fill="#5e8a70"/>
+    <g fill="#d2e8d2"><circle cx="207" cy="475" r="21"/><circle cx="380" cy="480" r="27"/><circle cx="430" cy="460" r="17"/></g>
+    <path d="M250 442q50-22 100 0" fill="none" stroke="#d7f0e8" stroke-width="10" stroke-linecap="round"/>`),
+  createScene("Gökkuşağı vadisi", ["#a9d8e9", "#f6e8c1"], ["#86ad70", "#4d7957"], `
+    <path d="M98 344a202 202 0 0 1 404 0" fill="none" stroke="#e8896d" stroke-width="26"/>
+    <path d="M125 344a175 175 0 0 1 350 0" fill="none" stroke="#e7bf61" stroke-width="25"/>
+    <path d="M150 344a150 150 0 0 1 300 0" fill="none" stroke="#78a982" stroke-width="24"/>
+    <path d="M0 390q150-110 295 0t305-10v76H0z" fill="#a9c783"/>
+    <g fill="#fffdf8"><ellipse cx="125" cy="175" rx="51" ry="25"/><circle cx="101" cy="169" r="25"/><circle cx="141" cy="159" r="30"/><ellipse cx="470" cy="220" rx="54" ry="25"/><circle cx="448" cy="213" r="25"/><circle cx="490" cy="204" r="28"/></g>
+    <g fill="#e8896d"><path d="M190 430v-50m-20 20h40m-30-34 25 27m0-27-25 27"/><path d="M420 440v-55m-22 22h44m-33-35 27 30m0-30-27 30"/></g>`),
+  createScene("Şehir parkı", ["#a9d8e7", "#f2e4c2"], ["#88ad72", "#527752"], `
+    <circle cx="465" cy="120" r="53" fill="#ffe18b"/>
+    <path d="M35 380V225h105v155zm125 0V175h112v205zm132 0V245h92v135zm111 0V205h130v175z" fill="#d38d70"/>
+    <path d="M35 225h105m20-50h112m20 70h92m19-40h130" stroke="#f4d79a" stroke-width="10"/>
+    <g fill="#f5e4bd"><path d="M60 250h22v28H60zm44 0h22v28h-22zm41-30h24v30h-24zm50 0h24v30h-24zm-91 70h22v28H60zm44 0h22v28h-22zm180-20h20v25h-20zm40 0h20v25h-20zm100-28h23v28h-23zm50 0h23v28h-23z"/></g>
+    <path d="M0 405q145-65 290 0t310-5v65H0z" fill="#98bc79"/>
+    <path d="M280 440h82m-66-34a25 25 0 1 0 0 50 25 25 0 1 0 0-50zm49 0a25 25 0 1 0 0 50 25 25 0 1 0 0-50z" fill="none" stroke="#5b6658" stroke-width="7"/>`)
+);
+const extraSceneNames = [
+  "Pamuk bulutlar", "Gizli şato", "Balıkçı kasabası", "Kaktüs çiçekleri", "Dağ gölü",
+  "Renkli uçurtmalar", "Ay ışığında deniz", "Tropik ada", "Kirpi bahçesi", "Mor dağlar",
+  "Yel değirmeni", "Kelebek çayırı", "Lavanta tepeleri", "Karlı çamlar", "Yıldızlı çöl",
+  "Orman köprüsü", "Sahil kayıkları", "Minik gezegenler", "Gül bahçesi", "Güneşli çiftlik",
+  "Sisli dağ yolu", "Şeker renkli evler", "Nilüfer göleti", "Rüzgar gülleri", "Sahil kayalıkları",
+  "Kale bahçesi", "Kuzey ışıkları", "Mantar ormanı", "Kırmızı tren", "Çam ormanı",
+  "Kumsal deniz kabukları", "Bulut şehri", "Yaban çiçekleri", "Göl kenarı", "Gün batımı tepeleri"
+];
+function createExtraScene(name, index) {
+  const hue = (index * 47 + 28) % 360;
+  const accent = `hsl(${(hue + 145) % 360}, 58%, 48%)`;
+  const landmarkX = 120 + (index * 73) % 360;
+  const landmarkY = 285 + (index * 29) % 90;
+  const landmarks = [
+    `<path d="M${landmarkX - 70} 405v-105h140v105z" fill="${accent}"/><path d="m${landmarkX - 86} 305 86-75 86 75z" fill="#f3d795"/><rect x="${landmarkX - 15}" y="350" width="30" height="55" fill="#765748"/>`,
+    `<path d="M${landmarkX} ${landmarkY + 100}V${landmarkY - 115}" stroke="#75553d" stroke-width="18"/><circle cx="${landmarkX}" cy="${landmarkY - 140}" r="75" fill="${accent}"/><circle cx="${landmarkX - 48}" cy="${landmarkY - 110}" r="44" fill="#91b879"/><circle cx="${landmarkX + 48}" cy="${landmarkY - 105}" r="42" fill="#78a46d"/>`,
+    `<path d="M${landmarkX - 95} 390q95-105 190 0" fill="none" stroke="${accent}" stroke-width="20"/><path d="M${landmarkX - 78} 390v-85m156 85v-85" stroke="#765843" stroke-width="12"/><path d="M${landmarkX - 110} 305h220" stroke="#f3d795" stroke-width="10"/>`,
+    `<path d="m${landmarkX - 92} 400 92-170 92 170z" fill="${accent}"/><path d="m${landmarkX - 27} 400 27-85 28 85z" fill="#f3d795"/><path d="M${landmarkX - 8} 315h16v-45h-16z" fill="#765748"/>`,
+    `<ellipse cx="${landmarkX}" cy="${landmarkY}" rx="72" ry="92" fill="${accent}"/><path d="M${landmarkX - 46} ${landmarkY + 88}h92l-12 30h-68z" fill="#765748"/><path d="M${landmarkX - 40} ${landmarkY + 10}h80" stroke="#fff1d2" stroke-width="8"/>`,
+    `<g fill="${accent}"><circle cx="${landmarkX - 48}" cy="${landmarkY}" r="24"/><circle cx="${landmarkX}" cy="${landmarkY - 25}" r="24"/><circle cx="${landmarkX + 48}" cy="${landmarkY}" r="24"/><circle cx="${landmarkX}" cy="${landmarkY + 28}" r="24"/></g><circle cx="${landmarkX}" cy="${landmarkY}" r="17" fill="#f3d795"/><path d="M${landmarkX} ${landmarkY + 48}v100" stroke="#477c54" stroke-width="9"/>`,
+    `<path d="M${landmarkX - 65} 395v-110h130v110z" fill="${accent}"/><path d="m${landmarkX - 80} 290 80-78 80 78z" fill="#f3d795"/><rect x="${landmarkX - 16}" y="335" width="32" height="60" fill="#765748"/><circle cx="${landmarkX + 48}" cy="248" r="15" fill="#fff1d2"/>`
+  ];
+  const artwork = `
+    <circle cx="${80 + (index * 61) % 440}" cy="${90 + (index * 37) % 130}" r="${38 + (index % 4) * 7}" fill="#ffe18b"/>
+    <g fill="#fffdf8" opacity=".8">
+      <circle cx="${90 + (index * 31) % 430}" cy="${180 + (index * 17) % 100}" r="5"/>
+      <circle cx="${220 + (index * 43) % 300}" cy="${115 + (index * 23) % 100}" r="7"/>
+      <circle cx="${360 + (index * 19) % 190}" cy="${210 + (index * 13) % 80}" r="4"/>
+    </g>
+    ${landmarks[index % landmarks.length]}`;
+  return createScene(
+    name,
+    [`hsl(${hue}, 68%, 82%)`, `hsl(${(hue + 32) % 360}, 72%, 92%)`],
+    [`hsl(${(hue + 75) % 360}, 34%, 62%)`, `hsl(${(hue + 95) % 360}, 38%, 42%)`],
+    artwork
+  );
+}
+scenes.push(...extraSceneNames.map(createExtraScene));
 const picture = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(landscapeSvg)}")`;
+const MAX_LEVEL = 50;
+const PIECE_SIZE = 60;
 const menuScreen = document.getElementById("menuScreen");
 const gameScreen = document.getElementById("gameScreen");
 const completionScreen = document.getElementById("completionScreen");
@@ -102,7 +243,9 @@ const menuEffectsToggle = document.getElementById("menuEffectsToggle");
 const gameMusicToggle = document.getElementById("gameMusicToggle");
 const gameEffectsToggle = document.getElementById("gameEffectsToggle");
 const savedLevel = Number(localStorage.getItem("minikParcalarLevel"));
-let currentLevel = Number.isSafeInteger(savedLevel) && savedLevel > 0 ? savedLevel : 1;
+let currentLevel = Number.isSafeInteger(savedLevel) && savedLevel > 0
+  ? Math.min(savedLevel, MAX_LEVEL)
+  : 1;
 const legacyMenuSoundsEnabled = localStorage.getItem("minikParcalarMenuSounds") !== "false";
 const legacyGameSoundsEnabled = localStorage.getItem("minikParcalarGameSounds") !== "false";
 let menuMusicEnabled = localStorage.getItem("minikParcalarMenuMusic") === null
@@ -123,7 +266,8 @@ let musicInterval = null;
 let musicGain = null;
 let musicStep = 0;
 let nextMusicNoteTime = 0;
-let gridSize = 3;
+let gridColumns = 0;
+let gridRows = 0;
 let landscapeDataUri = "";
 let correctOrder = [];
 let horizontalEdges = [];
@@ -313,13 +457,22 @@ function renderMenuPreview() {
   }
 }
 
-function getPieceEdges(piece) {
-  const row = Math.floor(piece / gridSize);
-  const column = piece % gridSize;
+function getPiecePosition(piece) {
   return {
-    top: row === 0 ? 0 : -verticalEdges[row - 1][column],
-    right: column === gridSize - 1 ? 0 : horizontalEdges[row][column],
-    bottom: row === gridSize - 1 ? 0 : verticalEdges[row][column],
+    row: Math.floor(piece / gridColumns),
+    column: piece % gridColumns
+  };
+}
+
+function getPieceEdges(piece) {
+  const { row, column } = getPiecePosition(piece);
+  const piecesInRow = Math.min(gridColumns, correctOrder.length - row * gridColumns);
+  const hasPieceAbove = row > 0 && piece - gridColumns >= 0;
+  const hasPieceBelow = row < gridRows - 1 && piece + gridColumns < correctOrder.length;
+  return {
+    top: hasPieceAbove ? -verticalEdges[row - 1][column] : 0,
+    right: column === piecesInRow - 1 ? 0 : horizontalEdges[row][column],
+    bottom: hasPieceBelow ? verticalEdges[row][column] : 0,
     left: column === 0 ? 0 : -horizontalEdges[row][column - 1]
   };
 }
@@ -355,8 +508,7 @@ function getPiecePath(piece) {
 
 function createPieceSvg(piece, outlineOnly = false) {
   const namespace = "http://www.w3.org/2000/svg";
-  const row = Math.floor(piece / gridSize);
-  const column = piece % gridSize;
+  const { row, column } = getPiecePosition(piece);
   const svg = document.createElementNS(namespace, "svg");
   const clipId = `piece-clip-${piece}-${Math.random().toString(36).slice(2)}`;
   const pathData = getPiecePath(piece);
@@ -389,8 +541,8 @@ function createPieceSvg(piece, outlineOnly = false) {
   const image = document.createElementNS(namespace, "image");
   image.setAttribute("x", String(-column * 100));
   image.setAttribute("y", String(-row * 100));
-  image.setAttribute("width", String(gridSize * 100));
-  image.setAttribute("height", String(gridSize * 100));
+  image.setAttribute("width", String(gridColumns * 100));
+  image.setAttribute("height", String(gridRows * 100));
   image.setAttribute("href", landscapeDataUri);
   image.setAttribute("preserveAspectRatio", "none");
   image.setAttribute("clip-path", `url(#${clipId})`);
@@ -408,8 +560,11 @@ function createPieceSvg(piece, outlineOnly = false) {
 
 function renderBoard() {
   board.replaceChildren();
-  board.style.gridTemplateColumns = `repeat(${gridSize}, minmax(0, 1fr))`;
-  board.setAttribute("aria-label", `${gridSize} x ${gridSize} yapboz tahtası`);
+  board.style.width = `${gridColumns * PIECE_SIZE + 16}px`;
+  board.style.height = `${gridRows * PIECE_SIZE + 16}px`;
+  board.style.gridTemplateColumns = `repeat(${gridColumns}, minmax(0, 1fr))`;
+  board.style.gridTemplateRows = `repeat(${gridRows}, minmax(0, 1fr))`;
+  board.setAttribute("aria-label", `${correctOrder.length} parçalı yapboz tahtası`);
   correctOrder.forEach((target) => {
     const slot = document.createElement("button");
     slot.type = "button";
@@ -429,7 +584,6 @@ function renderBoard() {
 
 function renderTray() {
   trayPieces.replaceChildren();
-  trayPieces.style.gridTemplateColumns = `repeat(${Math.min(gridSize, 5)}, minmax(0, 1fr))`;
   pieces.forEach((piece) => {
     if (placedPieces.has(piece)) return;
 
@@ -476,9 +630,17 @@ function placePiece(piece, target) {
   renderBoard();
   renderTray();
   if (isSolved) {
-    completionMessage.textContent = `Seviye ${currentLevel} tamamlandı. Yapbozu ${moves} hamlede bitirdin!`;
+    const continueButton = document.getElementById("continueButton");
+    const isFinalLevel = currentLevel === MAX_LEVEL;
+    document.getElementById("completionTitle").textContent = isFinalLevel
+      ? "Tebrikler!"
+      : "Seviye tamamlandı!";
+    completionMessage.textContent = isFinalLevel
+      ? `50 seviyenin tamamını bitirdin! Son yapbozu ${moves} hamlede tamamladın.`
+      : `Seviye ${currentLevel} tamamlandı. Yapbozu ${moves} hamlede bitirdin!`;
+    continueButton.classList.toggle("hidden", isFinalLevel);
     completionScreen.classList.remove("hidden");
-    document.getElementById("continueButton").focus();
+    document.getElementById(isFinalLevel ? "replayButton" : "continueButton").focus();
   } else {
     gameStatus.textContent = "Parça yerine oturdu! Sıradaki parçayı bul.";
   }
@@ -535,9 +697,14 @@ function startDragging(event, piece, tile) {
     const x = upEvent.clientX - bounds.left - board.clientLeft;
     const y = upEvent.clientY - bounds.top - board.clientTop;
     if (x >= 0 && y >= 0 && x < board.clientWidth && y < board.clientHeight) {
-      const column = Math.min(gridSize - 1, Math.floor(x / (board.clientWidth / gridSize)));
-      const row = Math.min(gridSize - 1, Math.floor(y / (board.clientHeight / gridSize)));
-      placePiece(piece, row * gridSize + column);
+      const row = Math.min(gridRows - 1, Math.floor(y / (board.clientHeight / gridRows)));
+      const column = Math.min(gridColumns - 1, Math.floor(x / (board.clientWidth / gridColumns)));
+      const target = row * gridColumns + column;
+      if (target < correctOrder.length) {
+        placePiece(piece, target);
+      } else {
+        gameStatus.textContent = "Bu alanda parça yok; tahtadaki bir parçaya bırak.";
+      }
     } else {
       gameStatus.textContent = "Parçayı tahtadaki uygun yerine bırak.";
     }
@@ -568,16 +735,19 @@ function shufflePieces() {
 }
 
 function startLevel(level) {
-  currentLevel = level;
-  gridSize = Math.min(level + 2, 7);
-  correctOrder = Array.from({ length: gridSize * gridSize }, (_, index) => index);
-  const scene = scenes[(level - 1) % scenes.length];
+  currentLevel = Math.max(1, Math.min(level, MAX_LEVEL));
+  const pieceCount = currentLevel + 3;
+  gridColumns = Math.ceil(Math.sqrt(pieceCount));
+  gridRows = Math.ceil(pieceCount / gridColumns);
+  correctOrder = Array.from({ length: pieceCount }, (_, index) => index);
+  const scene = scenes[currentLevel - 1];
   landscapeDataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(scene.svg)}`;
-  horizontalEdges = Array.from({ length: gridSize }, () =>
-    Array.from({ length: gridSize - 1 }, () => Math.random() < 0.5 ? -1 : 1));
-  verticalEdges = Array.from({ length: gridSize - 1 }, () =>
-    Array.from({ length: gridSize }, () => Math.random() < 0.5 ? -1 : 1));
-  gameTitle.textContent = `Seviye ${level} · ${scene.name}`;
+  horizontalEdges = Array.from({ length: gridRows }, () =>
+    Array.from({ length: gridColumns - 1 }, () => Math.random() < 0.5 ? -1 : 1));
+  verticalEdges = Array.from({ length: gridRows - 1 }, () =>
+    Array.from({ length: gridColumns }, () => Math.random() < 0.5 ? -1 : 1));
+  gameTitle.textContent = `Seviye ${currentLevel} · ${scene.name}`;
+  document.getElementById("continueButton").classList.remove("hidden");
   shufflePieces();
 }
 
@@ -607,12 +777,6 @@ function resetProgressAndReturnToMenu() {
   resetConfirmationReturnTarget = null;
 }
 
-document.getElementById("exitButton").addEventListener("click", (event) => {
-  event.preventDefault();
-  playMenuSound();
-  window.setTimeout(() => window.location.assign("/"), 180);
-});
-
 document.getElementById("playButton").addEventListener("click", () => {
   playMenuSound();
   menuScreen.classList.add("hidden");
@@ -641,7 +805,7 @@ document.getElementById("completionMenuButton").addEventListener("click", () => 
 });
 document.getElementById("continueButton").addEventListener("click", () => {
   playGameSound("button");
-  startLevel(currentLevel + 1);
+  startLevel(Math.min(currentLevel + 1, MAX_LEVEL));
   localStorage.setItem("minikParcalarLevel", String(currentLevel));
   document.getElementById("shuffleButton").focus();
 });

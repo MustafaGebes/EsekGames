@@ -342,11 +342,15 @@
       gap: clamp(20px, 4vw, 40px);
     }
 
-    .board {
+    .board-viewport {
       width: 100%;
-      max-width: 520px;
-      aspect-ratio: 1;
+      min-width: 0;
       margin: 0 auto;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .board {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       overflow: visible;
@@ -359,6 +363,7 @@
     .board-slot {
       position: relative;
       min-width: 0;
+      min-height: 0;
       aspect-ratio: 1;
       padding: 0;
       overflow: visible;
@@ -399,14 +404,17 @@
 
     .tray-pieces {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, 60px);
+      justify-content: space-evenly;
+      max-height: 55vh;
+      overflow-y: auto;
       gap: 8px;
     }
 
     .tray-piece {
       position: relative;
-      min-width: 0;
-      aspect-ratio: 1;
+      width: 60px;
+      height: 60px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -585,16 +593,8 @@
         gap: 20px;
       }
 
-      .board {
-        width: min(100%, 480px);
-      }
-
       .piece-tray {
         padding: 16px;
-      }
-
-      .tray-pieces {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
 
@@ -640,9 +640,6 @@
         align-self: flex-start;
       }
 
-      .tray-pieces {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -654,48 +651,3 @@
         transition-duration: 0.01ms !important;
       }
     }
-.menu-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: -12px;
-}
-
-.menu-actions .primary-button,
-.exit-button {
-  display: inline-flex;
-  width: min(100%, 250px);
-  min-height: 52px;
-  align-items: center;
-  justify-content: center;
-}
-
-.exit-button {
-  padding: 0 25px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 16px;
-  color: white;
-  background: linear-gradient(135deg, #e06455, #b8443f);
-  box-shadow: 0 8px 18px rgba(150, 46, 42, 0.2);
-  font-weight: 800;
-  text-decoration: none;
-  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
-}
-
-.exit-button:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #eb7869, #c84d47);
-  box-shadow: 0 12px 22px rgba(150, 46, 42, 0.28);
-}
-
-.exit-button:focus-visible {
-  outline: 3px solid #e8896d;
-  outline-offset: 3px;
-}
-
-@media (max-width: 620px) {
-  .menu-actions {
-    align-items: stretch;
-  }
-}
