@@ -1428,15 +1428,25 @@
     function stairs(x, y, z, w, h, d, steps, dir, mat) {
       // dir: 'N'(-z), 'S'(+z), 'E'(+x), 'W'(-x) yönüne doğru yükselir
       // Merdivenler: hareketi engellemez (block=false) ama üstünde durulabilir (ground=true) ve atışa çarpışma verir.
+      // Son basamak platformla örtüşsün diye yatay uzunluk biraz uzatılır.
+      const w2 = w + 0.6, d2 = d + 0.6;
       for (let i = 0; i < steps; i++) {
         const sh = (h / steps) * (i + 1);
         if (dir === 'N' || dir === 'S') {
-          const sd = d / steps, sz = z + (dir === 'S' ? 1 : -1) * (-d / 2 + sd * (i + .5));
-          box(x, y, sz, w, sh, sd + .04, mat, true, false, true);
+          const sd = d2 / steps, sz = z + (dir === 'S' ? 1 : -1) * (-d2 / 2 + sd * (i + .5));
+          box(x, y, sz, w2, sh, sd + .04, mat, true, false, true);
         } else {
-          const sw = w / steps, sx = x + (dir === 'E' ? 1 : -1) * (-w / 2 + sw * (i + .5));
-          box(sx, y, z, sw + .04, sh, d, mat, true, false, true);
+          const sw = w2 / steps, sx = x + (dir === 'E' ? 1 : -1) * (-w2 / 2 + sw * (i + .5));
+          box(sx, y, z, sw + .04, sh, d2, mat, true, false, true);
         }
+      }
+      // Üstte küçük bir iniş (landing) ile platforma geçiş yumuşatılır.
+      if (dir === 'E' || dir === 'W') {
+        const lx = x + (dir === 'E' ? w / 2 + 0.3 : -w / 2 - 0.3);
+        box(lx, h - 0.12, z, 1.0, 0.12, d, mat, true, false, true);
+      } else {
+        const lz = z + (dir === 'S' ? d / 2 + 0.3 : -d / 2 - 0.3);
+        box(x, h - 0.12, lz, w, 0.12, 1.0, mat, true, false, true);
       }
     }
     function palm(x, z, h = 6) {
@@ -1506,7 +1516,7 @@
     box(-46.5, .4, -36, 1, 4.8, 16, W); // Arka duvar
     box(-38, .4, -43.5, 18, 4.8, 1, W); // Yan duvar
     box(-30, .4, -40.5, 1, 4.8, 7, W); box(-30, .4, -30.5, 1, 4.8, 5, W); // Kapı boşluklu ön duvar
-    box(-42, .4, -28.5, 6, 4.8, 1, W); box(-32, .4, -28.5, 6, 4.8, 1, W); // Eksik yan duvar (kapı boşluklu)
+    box(-43, .4, -28.5, 8, 4.8, 1, W); box(-31, .4, -28.5, 8, 4.8, 1, W); // Ön duvar (kapı boşluklu)
     box(-38, 5.2, -36, 20, .8, 18, ROOF); // Ahır çatısı (altından geçilebilir)
     // Ahır içine rampa ile çıkılan saman tavanı / balkon
     box(-42, 2.8, -36, 7, .5, 14, matWood);
