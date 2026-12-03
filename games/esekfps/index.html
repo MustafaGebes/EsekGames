@@ -1598,7 +1598,7 @@
       boxes.push({x0: x - 1, x1: x + 1, z0: z - .45, z1: z + .45, bot: 0, top: .7});
     }
     function well(x, z) {
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.28, 1.15, 14, 1, true), matStone);
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.28, 1.15, 14, 1, true), new THREE.MeshLambertMaterial({map: texStone, side: THREE.DoubleSide}));
       ring.position.set(x, .58, z); ring.castShadow = ring.receiveShadow = true; S.add(ring);
       const wat = new THREE.Mesh(new THREE.CircleGeometry(1.1, 14), MB(0x123446));
       wat.rotation.x = -Math.PI / 2; wat.position.set(x, .5, z); S.add(wat);
