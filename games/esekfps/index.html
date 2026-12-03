@@ -2078,6 +2078,47 @@
     function sndInspect() {noise(.09, .07, 1400, 1); tone(1150, .05, .05, 'triangle', 760)}
     function sndDraw() {noise(.08, .1, 1700, 1.2); tone(520, .07, .07, 'triangle', 280)}
 
+    /* ---------- MÜZİK & ÖLÜM SESİ ---------- */
+    let musicMode = null, musicStep = 0, musicTimer = null;
+    const menuNotes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 261.63, 196.00];
+    const gameNotes = [196.00, 246.94, 293.66, 349.23, 293.66, 246.94, 196.00, 164.81];
+    function startMenuMusic() {
+      if (musicMode === 'menu') return;
+      stopMusic();
+      musicMode = 'menu'; musicStep = 0;
+      musicTimer = setInterval(function () {
+        if (!AC) return;
+        const f = menuNotes[musicStep % menuNotes.length];
+        tone(f, .34, .055, 'triangle');
+        if (musicStep % 4 === 0) tone(f / 2, .4, .04, 'sine');
+        musicStep++;
+      }, 430);
+    }
+    function startGameMusic() {
+      if (musicMode === 'game') return;
+      stopMusic();
+      musicMode = 'game'; musicStep = 0;
+      musicTimer = setInterval(function () {
+        if (!AC) return;
+        const f = gameNotes[musicStep % gameNotes.length];
+        tone(f, .11, .04, 'square');
+        if (musicStep % 2 === 0) tone(f * 2, .06, .02, 'triangle');
+        if (musicStep % 4 === 0) tone(f / 2, .16, .045, 'sawtooth');
+        musicStep++;
+      }, 205);
+    }
+    function stopMusic() {
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      musicMode = null;
+    }
+    function playDeathSound() {
+      if (!AC) return;
+      tone(440, .12, .18, 'sawtooth', 220);
+      setTimeout(function () { tone(330, .12, .16, 'sawtooth', 165); }, 110);
+      setTimeout(function () { tone(247, .18, .14, 'sawtooth', 123); }, 220);
+      noise(.38, .11, 900, 1, 300);
+    }
+
     /* ---------- YÖNLÜ KAN EFEKTİ + ÖLÜM / YENİDEN DOĞMA ---------- */
     const dmgTimers = {};
     function flashEdge(id, dur = 420) {
@@ -2111,6 +2152,7 @@
         mouseDown = false; RL.on = false;
         $('death-msg').textContent = killerName + ' tarafından öldürüldün';
         $('death').hidden = false;
+        playDeathSound();
       }
     }
     function respawnPlayer() {
@@ -2520,6 +2562,7 @@
     const ARENA = {
       R, S, cam, P, k, WEAPONS, solids, bots, donkey, pickSafeSpawn, blocked, groundAt,
       damagePlayer, respawnPlayer, spawnBullet, impactFx, startLock, ensureAudio, locked, Quality,
+      startMenuMusic, startGameMusic, stopMusic, playDeathSound,
       reload, switchTo, cycleWeapon, startInspect,
       setFire(on) {mouseDown = !!on; if (on) firePressed = true},
       remotes: [],

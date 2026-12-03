@@ -523,6 +523,7 @@
         $("chat").hidden = false;
         renderChat();
         if (typeof A.ensureAudio === "function") A.ensureAudio();
+        if (typeof A.startGameMusic === "function") A.startGameMusic();
         if (S.ctrl === "mobile") {
             A.touchActive = true;
             $("touch").hidden = false;
@@ -566,6 +567,7 @@
         $("chat").classList.remove("active");
         $("chat").hidden = true;
         renderChat();
+        if (typeof ARENA().startMenuMusic === "function") ARENA().startMenuMusic();
         ARENA().netMode = false;
         ARENA().touchActive = false;
         $("touch").hidden = true;
@@ -594,6 +596,7 @@
         renderChat();
         A.Quality.apply("medium");
         if (typeof A.ensureAudio === "function") A.ensureAudio();
+        if (typeof A.startGameMusic === "function") A.startGameMusic();
         if (S.ctrl === "mobile") {
             $("menu").hidden = true;
             $("hud").hidden = false;
@@ -1073,6 +1076,8 @@
 
     window.ARENA_UI = {
         openServers: function () {
+            if (window.ARENA && typeof window.ARENA.ensureAudio === "function") window.ARENA.ensureAudio();
+            if (window.ARENA && typeof window.ARENA.startMenuMusic === "function") window.ARENA.startMenuMusic();
             connect();
             sheet("servers");
             renderList();
@@ -1099,6 +1104,12 @@
         S.ctrl = saved === "mobile" || saved === "pc" ? saved : coarse ? "mobile" : "pc";
         applyCtrl();
         setQuality("auto");
+        document.addEventListener("click", function () {
+            if (!window.ARENA) return;
+            if (typeof window.ARENA.ensureAudio === "function") window.ARENA.ensureAudio();
+            const menu = $("menu");
+            if (menu && !menu.hidden && typeof window.ARENA.startMenuMusic === "function") window.ARENA.startMenuMusic();
+        });
         requestAnimationFrame(frame);
         if (location.hash === "#online") window.ARENA_UI.openServers();
     }
