@@ -2,8 +2,8 @@
 
 // Eşek Arena FPS - çok oyunculu lobi ve maç sunucusu
 // Protokol (JSON, t = tür):
-//   istemci -> sunucu : browse, create, join, leave, state, hit, ping
-//   sunucu -> istemci : hello, lobbies, joined, lobby, count, start, snap, dmg, kill, respawn, end, err, pong
+//   istemci -> sunucu : browse, create, join, leave, state, hit, chat, ping
+//   sunucu -> istemci : hello, lobbies, joined, lobby, count, start, snap, dmg, kill, respawn, end, chat, err, pong
 
 const WebSocket = require("ws");
 
@@ -207,6 +207,7 @@ function createArena() {
             limit,
             state: "waiting",
             players: new Map(),
+            chat: [],
             countdownEnds: 0,
             startedAt: 0,
             endsAt: 0,
@@ -215,6 +216,7 @@ function createArena() {
         lobbies.set(lobby.id, lobby);
         const player = addPlayer(lobby, ws);
         sendJson(ws, { t: "joined", you: player.id, lobby: stateOf(lobby) });
+        sendJson(ws, { t: "chat", history: lobby.chat });
         broadcastList();
         if (max === 1) startMatch(lobby);
         else broadcast(lobby, { t: "lobby", lobby: stateOf(lobby) });
@@ -232,6 +234,7 @@ function createArena() {
         player.dead = false;
         player.shieldUntil = Date.now() + SHIELD_MS;
         sendJson(ws, { t: "joined", you: player.id, lobby: stateOf(lobby) });
+        sendJson(ws, { t: "chat", history: lobby.chat });
         broadcast(lobby, { t: "lobby", lobby: stateOf(lobby) });
         broadcastList();
         if (lobby.state === "waiting" && lobby.players.size >= needed(lobby)) beginCountdown(lobby);
@@ -287,6 +290,24 @@ function createArena() {
             broadcast(lobby, { t: "lobby", lobby: stateOf(lobby) });
             if (lobby.mode === "kill" && shooter.kills >= lobby.limit) endMatch(lobby, "kill");
         }
+    }
+
+    function handleChat(ws, m) {
+        const meta = ws._arena;
+        if (!meta) return;
+        const lobby = lobbies.get(meta.lobbyId);
+        if (!lobby) return;
+        const p = lobby.players.get(meta.playerId);
+        if (!p) return;
+        const now = Date.now();
+        if (now - (p.lastChat || 0) < 400) return; // spam koruması
+        const text = cleanName(m.text, 140);
+        if (!text) return;
+        p.lastChat = now;
+        const msg = { t: "chat", id: p.id, name: p.name, text };
+        lobby.chat.push(msg);
+        while (lobby.chat.length > 30) lobby.chat.shift();
+        broadcast(lobby, msg);
     }
 
     /* ---------- döngüler ---------- */
@@ -381,6 +402,9 @@ function createArena() {
                     break;
                 case "hit":
                     handleHit(ws, m);
+                    break;
+                case "chat":
+                    handleChat(ws, m);
                     break;
                 case "ping":
                     sendJson(ws, { t: "pong", c: m.c });

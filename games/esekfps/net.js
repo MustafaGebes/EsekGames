@@ -17,6 +17,7 @@
         lobby: null,
         list: [],
         remotes: new Map(),
+        chat: [],
         joined: false,
         inGame: false,
         ctrl: "pc",
@@ -167,6 +168,17 @@
                 showResult(m);
                 setBanner(null);
                 break;
+            case "chat":
+                if (m.history) {
+                    S.chat = m.history.map((c) => ({ id: c.id, name: c.name, text: c.text }));
+                    renderChat();
+                } else {
+                    S.chat.push({ id: m.id, name: m.name, text: m.text });
+                    while (S.chat.length > 40) S.chat.shift();
+                    renderChat();
+                    if ($("pause").hidden) toast(m.name + ": " + m.text);
+                }
+                break;
             case "err":
                 toast(m.msg || "Hata");
                 if (!S.joined) {
@@ -316,6 +328,43 @@
         el.textContent = "Lobi: " + l.name + " • " + l.count + "/" + l.max + " kişi • " + mode + (l.count >= l.max ? " • DOLU" : "");
     }
 
+    /* ---------- sohbet ---------- */
+
+    function renderChat() {
+        const log = $("chatLog");
+        if (!log) return;
+        if (!S.chat.length) {
+            log.innerHTML = '<div class="chatempty">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
+            return;
+        }
+        log.innerHTML = S.chat
+            .map(
+                (c) =>
+                    '<div class="cmsg' +
+                    (c.id === S.me ? " me" : "") +
+                    '"><b>' +
+                    escapeHtml(c.name) +
+                    ":</b> " +
+                    escapeHtml(c.text) +
+                    "</div>"
+            )
+            .join("");
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function sendChat() {
+        const inp = $("chatInput");
+        if (!inp) return;
+        const text = (inp.value || "").trim();
+        if (!text) return;
+        if (!S.joined) {
+            toast("Sohbet için bir lobide olmalısın");
+            return;
+        }
+        send({ t: "chat", text: text });
+        inp.value = "";
+    }
+
     function showResult(m) {
         const el = $("result");
         if (!el) return;
@@ -458,6 +507,8 @@
         S.inGame = false;
         S.lobby = null;
         S.me = null;
+        S.chat = [];
+        renderChat();
         ARENA().netMode = false;
         ARENA().touchActive = false;
         $("touch").hidden = true;
@@ -500,21 +551,31 @@
         $("touch").hidden = true;
     }
 
-    function showPause(mobile) {
-        $("mobileHome").hidden = !mobile;
-        $("resume").hidden = mobile;
-        $("leaveLobby").hidden = mobile;
-        $("pauseExit").hidden = mobile;
-        $("qField").hidden = mobile;
+    function showPause() {
+        $("qField").hidden = true;
+        $("settingsBtn").classList.remove("on");
         renderPauseInfo();
+        renderChat();
         sheet("pause");
+    }
+
+    function resumeGame() {
+        if (S.ctrl === "mobile") {
+            sheet(null);
+            $("menu").hidden = true;
+            $("hud").hidden = false;
+            ARENA().touchActive = true;
+            $("touch").hidden = false;
+        } else {
+            ARENA().startLock();
+        }
     }
 
     function mobilePause() {
         if (!S.inGame) return;
         ARENA().touchActive = false;
         $("touch").hidden = true;
-        showPause(true);
+        showPause();
     }
 
     /* ---------- ESC / pointer lock ---------- */
@@ -528,7 +589,7 @@
         }
         if (S.inGame) {
             $("hud").hidden = false;
-            showPause(S.ctrl === "mobile");
+            showPause();
             return;
         }
         if (S.joined) return; // yükleme ekranı açık kalsın
@@ -676,12 +737,20 @@
             send({ t: "create", name: name, max: max, mode: S.cfg.mode, limit: limit });
             showLoading("Lobi kuruluyor…");
         };
-        $("resume").onclick = function () {
-            ARENA().startLock();
+        $("resume").onclick = resumeGame;
+        $("settingsBtn").onclick = function () {
+            const hidden = !$("qField").hidden;
+            $("qField").hidden = hidden;
+            $("settingsBtn").classList.toggle("on", !hidden);
         };
-        $("leaveLobby").onclick = function () {
-            leaveLobby(true);
-        };
+        $("chatSend").onclick = sendChat;
+        $("chatInput").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                sendChat();
+            }
+            e.stopPropagation();
+        });
         $("resultLeave").onclick = function () {
             leaveLobby(true);
         };

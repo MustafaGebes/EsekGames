@@ -882,6 +882,50 @@
       border: 1px solid rgba(255, 255, 255, .1)
     }
 
+    #chatLog {
+      height: 138px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, .3);
+      border: 1px solid rgba(255, 255, 255, .09);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 8px
+    }
+
+    #chatLog .cmsg {
+      margin-bottom: 4px;
+      word-break: break-word
+    }
+
+    #chatLog .cmsg b {
+      color: #ffd97a
+    }
+
+    #chatLog .cmsg.me b {
+      color: #8af05b
+    }
+
+    #chatLog .chatempty {
+      opacity: .45
+    }
+
+    .chatrow {
+      display: flex;
+      gap: 8px
+    }
+
+    .chatrow .inp {
+      flex: 1;
+      min-width: 0
+    }
+
+    .btn.ghost.on {
+      border-color: rgba(255, 212, 59, .55);
+      color: #ffd97a
+    }
+
     #banner {
       position: fixed;
       left: 50%;
@@ -1032,10 +1076,18 @@
   </div>
 
   <div class="sheet" id="pause" hidden>
-    <div class="panel" style="width:min(400px,94vw)">
+    <div class="panel" style="width:min(420px,94vw)">
       <h2>Oyun Duraklatıldı</h2>
       <p class="hint" id="pauseInfo">Lobi: —</p>
-      <div class="field" id="qField">
+      <div class="field">
+        <label>Sohbet</label>
+        <div id="chatLog"></div>
+        <div class="chatrow">
+          <input class="inp" id="chatInput" maxlength="140" placeholder="Mesaj yaz…" autocomplete="off">
+          <button class="btn primary small" id="chatSend" type="button">GÖNDER</button>
+        </div>
+      </div>
+      <div class="field" id="qField" hidden>
         <label>Grafik kalitesi (zayıf bilgisayarlar için DÜŞÜK)</label>
         <div class="seg">
           <button id="qAuto" class="on" type="button">OTOMATİK</button>
@@ -1044,10 +1096,9 @@
         </div>
       </div>
       <div class="foot" style="flex-direction:column;align-items:stretch;gap:10px">
-        <button class="btn primary" id="mobileHome" hidden>MENÜYE DÖN</button>
         <button class="btn primary" id="resume">DEVAM ET</button>
-        <button class="btn ghost" id="leaveLobby">LOBİDEN ÇIK</button>
-        <a class="btn danger" id="pauseExit" href="/">SİTEYE DÖN</a>
+        <button class="btn ghost" id="settingsBtn" type="button">AYARLAR</button>
+        <button class="btn ghost" id="mobileHome" type="button">MENÜYE DÖN</button>
       </div>
     </div>
   </div>
