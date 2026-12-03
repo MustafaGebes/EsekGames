@@ -963,10 +963,18 @@
       z-index: 5;
       padding: 8px 10px;
       border-radius: 12px;
-      background: rgba(8, 10, 14, .42);
-      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(8, 10, 14, .2);
+      border: 1px solid rgba(255, 255, 255, .08);
       pointer-events: auto;
-      transition: border-color .15s, box-shadow .15s
+      opacity: .45;
+      transition: opacity .2s, background .2s, border-color .15s, box-shadow .15s
+    }
+
+    #chat:hover,
+    #chat.active {
+      opacity: 1;
+      background: rgba(8, 10, 14, .46);
+      border-color: rgba(255, 255, 255, .14)
     }
 
     #chat.active {
