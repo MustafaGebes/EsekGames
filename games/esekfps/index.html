@@ -1418,27 +1418,25 @@
     /* ---------- ARENA HARİTASI (120x120 - 10 KİŞİLİK) ---------- */
     const MAP_LIMIT = 58.6;
     const solids = [], boxes = [];
-    function box(x, y, z, w, h, d, matOrCol, solid = true) {
+    function box(x, y, z, w, h, d, matOrCol, solid = true, block = true, ground = true) {
       const mat = typeof matOrCol === 'number' ? M(matOrCol) : matOrCol;
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       m.position.set(x, y + h / 2, z); m.castShadow = true; m.receiveShadow = true; S.add(m);
-      if (solid) {solids.push(m); boxes.push({x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, bot: y, top: y + h})}
+      if (solid) {solids.push(m); boxes.push({x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, bot: y, top: y + h, block: block, ground: ground})}
       return m;
     }
     function stairs(x, y, z, w, h, d, steps, dir, mat) {
       // dir: 'N'(-z), 'S'(+z), 'E'(+x), 'W'(-x) yönüne doğru yükselir
-      // Merdivenler görsel kalır, hareket engellemez (geçilebilir) ama atışa çarpışma verir.
+      // Merdivenler: hareketi engellemez (block=false) ama üstünde durulabilir (ground=true) ve atışa çarpışma verir.
       for (let i = 0; i < steps; i++) {
         const sh = (h / steps) * (i + 1);
-        let m;
         if (dir === 'N' || dir === 'S') {
           const sd = d / steps, sz = z + (dir === 'S' ? 1 : -1) * (-d / 2 + sd * (i + .5));
-          m = box(x, y, sz, w, sh, sd + .04, mat, false);
+          box(x, y, sz, w, sh, sd + .04, mat, true, false, true);
         } else {
           const sw = w / steps, sx = x + (dir === 'E' ? 1 : -1) * (-w / 2 + sw * (i + .5));
-          m = box(sx, y, z, sw + .04, sh, d, mat, false);
+          box(sx, y, z, sw + .04, sh, d, mat, true, false, true);
         }
-        if (m) solids.push(m);
       }
     }
     function palm(x, z, h = 6) {
@@ -1712,6 +1710,7 @@
     function blocked(x, z, r, feet, height = 1.65) {
       if (Math.abs(x) > MAP_LIMIT || Math.abs(z) > MAP_LIMIT) return true;
       for (const b of boxes) {
+        if (b.block === false) continue;
         if (feet < b.top - .35 && feet + height > b.bot + .05 && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) return true;
       }
       return false;
@@ -1719,6 +1718,7 @@
     function groundAt(x, z, feet) {
       let g = 0;
       for (const b of boxes) {
+        if (b.ground === false) continue;
         if (b.top <= feet + .45 && x > b.x0 - .3 && x < b.x1 + .3 && z > b.z0 - .3 && z < b.z1 + .3) g = Math.max(g, b.top);
       }
       return g;
