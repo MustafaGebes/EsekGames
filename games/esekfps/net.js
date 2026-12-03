@@ -19,6 +19,7 @@
         remotes: new Map(),
         joined: false,
         inGame: false,
+        ctrl: "pc",
         quality: "auto",
         cfg: { max: 2, mode: "time", limit: 5 }
     };
@@ -420,7 +421,14 @@
         $("sb").hidden = false;
         hideResult();
         A.Quality.apply(S.quality === "auto" ? "medium" : S.quality);
-        A.startLock();
+        if (S.ctrl === "mobile") {
+            A.touchActive = true;
+            $("touch").hidden = false;
+        } else {
+            A.touchActive = false;
+            $("touch").hidden = true;
+            A.startLock();
+        }
         renderMatchbar();
         renderScoreboard();
         if (!stateTimer) stateTimer = setInterval(pushState, 66);
@@ -451,6 +459,8 @@
         S.lobby = null;
         S.me = null;
         ARENA().netMode = false;
+        ARENA().touchActive = false;
+        $("touch").hidden = true;
         setBanner(null);
         hideResult();
         $("hud").hidden = true;
@@ -472,8 +482,39 @@
         S.lobby = null;
         A.netMode = false;
         sheet(null);
-        A.startLocal();
         A.Quality.apply("medium");
+        if (S.ctrl === "mobile") {
+            $("menu").hidden = true;
+            $("hud").hidden = false;
+            A.touchActive = true;
+            $("touch").hidden = false;
+        } else {
+            A.startLocal();
+        }
+    }
+
+    function leaveToMenu() {
+        leaveLobby(false);
+        sheet("menu");
+        $("hud").hidden = true;
+        $("touch").hidden = true;
+    }
+
+    function showPause(mobile) {
+        $("mobileHome").hidden = !mobile;
+        $("resume").hidden = mobile;
+        $("leaveLobby").hidden = mobile;
+        $("pauseExit").hidden = mobile;
+        $("qField").hidden = mobile;
+        renderPauseInfo();
+        sheet("pause");
+    }
+
+    function mobilePause() {
+        if (!S.inGame) return;
+        ARENA().touchActive = false;
+        $("touch").hidden = true;
+        showPause(true);
     }
 
     /* ---------- ESC / pointer lock ---------- */
@@ -487,8 +528,7 @@
         }
         if (S.inGame) {
             $("hud").hidden = false;
-            renderPauseInfo();
-            sheet("pause");
+            showPause(S.ctrl === "mobile");
             return;
         }
         if (S.joined) return; // yükleme ekranı açık kalsın
@@ -654,8 +694,175 @@
         $("qLow").onclick = function () {
             setQuality("low");
         };
+        $("mobileHome").onclick = function () {
+            leaveToMenu();
+        };
+        $("ctrlPC").onclick = function () {
+            setCtrl("pc");
+        };
+        $("ctrlMobile").onclick = function () {
+            setCtrl("mobile");
+        };
+        bindTouch();
         window.addEventListener("keydown", function (e) {
             if (e.code === "Tab" && S.inGame) e.preventDefault();
+        });
+    }
+
+    /* ---------- kontrol modu (PC / mobil) ---------- */
+
+    function setCtrl(mode) {
+        S.ctrl = mode === "mobile" ? "mobile" : "pc";
+        try {
+            localStorage.setItem("esekfps.ctrl", S.ctrl);
+        } catch (e) {}
+        applyCtrl();
+    }
+
+    function applyCtrl() {
+        const mobile = S.ctrl === "mobile";
+        $("ctrlPC").classList.toggle("on", !mobile);
+        $("ctrlMobile").classList.toggle("on", mobile);
+        $("keysPC").hidden = mobile;
+        $("keysMobile").hidden = !mobile;
+        const active = mobile && S.inGame;
+        $("touch").hidden = !active;
+        ARENA().touchActive = active;
+    }
+
+    function hold(el, fn) {
+        if (!el) return;
+        el.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            try {
+                el.setPointerCapture(e.pointerId);
+            } catch (err) {}
+            fn(true);
+        });
+        const off = function () {
+            fn(false);
+        };
+        el.addEventListener("pointerup", off);
+        el.addEventListener("pointercancel", off);
+        el.addEventListener("pointerleave", off);
+        el.addEventListener("contextmenu", function (e) {
+            e.preventDefault();
+        });
+    }
+
+    function bindTouch() {
+        const movePad = $("movePad"),
+            lookPad = $("lookPad"),
+            base = $("stickBase"),
+            knob = $("stickKnob");
+        const R = 62;
+        let stickId = null,
+            baseX = 0,
+            baseY = 0;
+
+        function place(x, y) {
+            base.style.left = x + "px";
+            base.style.top = y + "px";
+            base.style.bottom = "auto";
+            knob.style.left = x + "px";
+            knob.style.top = y + "px";
+            knob.style.bottom = "auto";
+        }
+
+        function setStick(dx, dy) {
+            const len = Math.hypot(dx, dy);
+            const m = len ? Math.min(1, len / R) : 0;
+            const nx = len ? (dx / len) * m : 0;
+            const ny = len ? (dy / len) * m : 0;
+            knob.style.left = baseX + nx * R + "px";
+            knob.style.top = baseY + ny * R + "px";
+            const kk = ARENA().k;
+            kk.KeyW = ny < -0.35;
+            kk.KeyS = ny > 0.35;
+            kk.KeyA = nx < -0.35;
+            kk.KeyD = nx > 0.35;
+            kk.ShiftLeft = ny < -0.85;
+        }
+
+        movePad.addEventListener("pointerdown", function (e) {
+            if (!S.inGame) return;
+            stickId = e.pointerId;
+            baseX = e.clientX;
+            baseY = e.clientY;
+            place(baseX, baseY);
+            base.style.opacity = "0.85";
+            knob.style.opacity = "1";
+            try {
+                movePad.setPointerCapture(e.pointerId);
+            } catch (err) {}
+            e.preventDefault();
+        });
+
+        movePad.addEventListener("pointermove", function (e) {
+            if (e.pointerId !== stickId) return;
+            setStick(e.clientX - baseX, e.clientY - baseY);
+            e.preventDefault();
+        });
+
+        function endStick(e) {
+            if (e.pointerId !== stickId) return;
+            stickId = null;
+            const kk = ARENA().k;
+            kk.KeyW = kk.KeyS = kk.KeyA = kk.KeyD = kk.ShiftLeft = false;
+            base.style.opacity = "0.5";
+            knob.style.opacity = "0.5";
+            setStick(0, 0);
+        }
+        movePad.addEventListener("pointerup", endStick);
+        movePad.addEventListener("pointercancel", endStick);
+
+        let lookId = null,
+            lx = 0,
+            ly = 0;
+        lookPad.addEventListener("pointerdown", function (e) {
+            if (!S.inGame) return;
+            lookId = e.pointerId;
+            lx = e.clientX;
+            ly = e.clientY;
+            try {
+                lookPad.setPointerCapture(e.pointerId);
+            } catch (err) {}
+            e.preventDefault();
+        });
+        lookPad.addEventListener("pointermove", function (e) {
+            if (e.pointerId !== lookId) return;
+            const P = ARENA().P;
+            const dx = e.clientX - lx;
+            const dy = e.clientY - ly;
+            lx = e.clientX;
+            ly = e.clientY;
+            P.yaw -= dx * 0.0045;
+            P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - dy * 0.0045));
+            e.preventDefault();
+        });
+        function endLook(e) {
+            if (e.pointerId === lookId) lookId = null;
+        }
+        lookPad.addEventListener("pointerup", endLook);
+        lookPad.addEventListener("pointercancel", endLook);
+
+        hold($("tFire"), function (on) {
+            ARENA().setFire(on);
+        });
+        hold($("tJump"), function (on) {
+            ARENA().k.Space = on;
+        });
+        hold($("tCrouch"), function (on) {
+            ARENA().k.KeyC = on;
+        });
+        hold($("tReload"), function (on) {
+            if (on) ARENA().reload();
+        });
+        hold($("tSwap"), function (on) {
+            if (on) ARENA().cycleWeapon(1);
+        });
+        hold($("tMenu"), function (on) {
+            if (on) mobilePause();
         });
     }
 
@@ -732,6 +939,13 @@
             send({ t: "hit", target: r.id, dmg: dmg, part: part || "body" });
         };
         bindUI();
+        let saved = "";
+        try {
+            saved = localStorage.getItem("esekfps.ctrl") || "";
+        } catch (e) {}
+        const coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        S.ctrl = saved === "mobile" || saved === "pc" ? saved : coarse ? "mobile" : "pc";
+        applyCtrl();
         setQuality("auto");
         requestAnimationFrame(frame);
         if (location.hash === "#online") window.ARENA_UI.openServers();
