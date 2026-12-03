@@ -734,11 +734,31 @@ function shufflePieces() {
   renderTray();
 }
 
+function getGridSize(level) {
+  let pieceCount = 3;
+  let gridRows = 0;
+  let gridColumns = 0;
+
+  for (let currentLevel = 1; currentLevel <= level; currentLevel += 1) {
+    pieceCount = Math.max(pieceCount + 1, currentLevel + 3);
+    while (true) {
+      gridRows = Math.floor(Math.sqrt(pieceCount));
+      while (gridRows > 1 && pieceCount % gridRows !== 0) gridRows -= 1;
+      gridColumns = pieceCount / gridRows;
+      if (gridColumns / gridRows <= 2.5) break;
+      pieceCount += 1;
+    }
+  }
+
+  return { pieceCount, gridColumns, gridRows };
+}
+
 function startLevel(level) {
   currentLevel = Math.max(1, Math.min(level, MAX_LEVEL));
-  const pieceCount = currentLevel + 3;
-  gridColumns = Math.ceil(Math.sqrt(pieceCount));
-  gridRows = Math.ceil(pieceCount / gridColumns);
+  const gridSize = getGridSize(currentLevel);
+  const { pieceCount } = gridSize;
+  gridColumns = gridSize.gridColumns;
+  gridRows = gridSize.gridRows;
   correctOrder = Array.from({ length: pieceCount }, (_, index) => index);
   const scene = scenes[currentLevel - 1];
   landscapeDataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(scene.svg)}`;
