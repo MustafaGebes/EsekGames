@@ -406,6 +406,14 @@
         if (!inp) return;
         const text = (inp.value || "").trim();
         if (!text) return;
+        // Gizli admin komutu: sadece yerel, kimseye gönderilmez
+        if (text === "/adminmodpro31ucmamod") {
+            if (window.ARENA && typeof window.ARENA.enableFlight === "function") window.ARENA.enableFlight();
+            toast("uçma modu açıldı");
+            inp.value = "";
+            closeChat(S.ctrl !== "mobile");
+            return;
+        }
         if (!S.joined) {
             toast("Sohbet için bir lobide olmalısın");
             return;

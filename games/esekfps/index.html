@@ -1720,7 +1720,7 @@
 
     /* ---------- OYUNCU ---------- */
     const startSp = SPAWN_POINTS[Math.floor(Math.random() * SPAWN_POINTS.length)];
-    const P = {x: startSp.x, y: startSp.y, z: startSp.z, vy: 0, gy: startSp.y, yaw: startSp.yaw, pitch: 0, eye: 1.6, slide: 0, sdx: 0, sdz: 0, wx: 0, wz: 0, sprint: false, crouch: false, land: 0, air: false, speed: 0, hp: 100, maxHp: 100, dead: false, respawnT: 0, shield: 3.0, killer: ''};
+    const P = {x: startSp.x, y: startSp.y, z: startSp.z, vy: 0, gy: startSp.y, yaw: startSp.yaw, pitch: 0, eye: 1.6, slide: 0, sdx: 0, sdz: 0, wx: 0, wz: 0, sprint: false, crouch: false, land: 0, air: false, speed: 0, hp: 100, maxHp: 100, dead: false, respawnT: 0, shield: 3.0, killer: '', flight: false};
     const rec = {p: 0, y: 0}; let heat = 0, kick = 0, nextShot = 0, bob = 0, kills = 0, mouseDown = false, firePressed = false, shots = 0;
     const RL = {on: false, t: 0, s1: false, s2: false, s3: false, dur: 2};
     function blocked(x, z, r, feet, height = 1.65) {
@@ -1993,6 +1993,20 @@
     // Diğer eşekler kaldırıldı: arena boş, online modda gerçek oyuncular gelecek.
     // donkey() / botUpd() / bölgesel hasar sistemi online için hazır duruyor.
     const botRay = new THREE.Raycaster();
+    // Yerel oyuncu gövdesi (uçma modunda kanatlı eşek olarak görünür)
+    const myBody = donkey(999);
+    myBody.g.visible = false;
+    myBody.g.traverse(o => { delete o.userData.bot; o.userData.part = o.userData.part || 'body'; });
+    // Kanatlar
+    const wingMat = M(0xf2e6c8);
+    const wL = new THREE.Mesh(new THREE.BoxGeometry(.08, .02, 1.4), wingMat);
+    const wR = new THREE.Mesh(new THREE.BoxGeometry(.08, .02, 1.4), wingMat);
+    wL.position.set(-.75, 1.15, .05); wL.rotation.set(0, .35, .35);
+    wR.position.set(.75, 1.15, .05); wR.rotation.set(0, -.35, -.35);
+    myBody.g.add(wL, wR);
+    // kanat animasyonu için referans
+    window.__myBody = myBody;
+    window.__wings = [wL, wR];
     function botUpd(b, dt) {
       if (b.dead) {b.dt += dt; b.g.rotation.z = lerp(b.g.rotation.z, 1.5, Math.min(1, dt * 6)); if (b.dt > 3) {b.g.rotation.z = 0; spawn(b); b.dt = 0} return }
       if (b.fl > 0) {b.fl -= dt; b.mat.color.set(b.fl > 0 ? 0xff4a3a : 0x8d8d92)}
@@ -2453,17 +2467,40 @@
       const pHeight = (P.crouch || P.slide > 0) ? 1.05 : 1.65;
       let nx = P.x + vx * dt; if (!blocked(nx, P.z, .35, P.y, pHeight)) P.x = nx;
       let nz = P.z + vz * dt; if (!blocked(P.x, nz, .35, P.y, pHeight)) P.z = nz;
-      P.gy = groundAt(P.x, P.z, P.y);
-      if (k.Space && ground) {P.vy = 7.8; P.slide = 0}
-      P.vy -= 24 * dt; P.y += P.vy * dt;
-      if (P.y < P.gy) {P.y = P.gy; if (P.vy < -4) P.land = Math.min(.18, -P.vy * .012); P.vy = 0}
-      P.air = P.y > P.gy + .02; P.land = Math.max(0, P.land - dt * .6);
+      if (P.flight) {
+        if (k.Space) P.vy = 6; else if (k.KeyC) P.vy = -6; else P.vy *= 0.88;
+        P.y += P.vy * dt;
+        P.gy = P.y;
+        P.air = true;
+      } else {
+        P.gy = groundAt(P.x, P.z, P.y);
+        if (k.Space && ground) {P.vy = 7.8; P.slide = 0}
+        P.vy -= 24 * dt; P.y += P.vy * dt;
+        if (P.y < P.gy) {P.y = P.gy; if (P.vy < -4) P.land = Math.min(.18, -P.vy * .012); P.vy = 0}
+        P.air = P.y > P.gy + .02;
+      } P.land = Math.max(0, P.land - dt * .6);
       P.speed = P.air ? 0 : Math.hypot(vx, vz);
       const te = P.slide > 0 ? .7 : P.crouch ? 1.05 : 1.6; P.eye = lerp(P.eye, te, Math.min(1, dt * 12));
       heat = Math.max(0, heat - dt * 1.5); kick = Math.max(0, kick - dt * 9); rec.p *= Math.pow(.02, dt); rec.y *= Math.pow(.02, dt);
       if (mouseDown) shoot();
       cam.position.set(P.x, P.y + P.eye - P.land, P.z);
       cam.rotation.set(P.pitch + rec.p, P.yaw + rec.y, P.slide > 0 ? .1 : 0);
+      // Uçma modu: kanatlı eşek görünür, kamera üçüncü şahıs
+      if (P.flight) {
+        if (window.__myBody) {
+          window.__myBody.g.visible = true;
+          window.__myBody.g.position.set(P.x, P.y, P.z);
+          window.__myBody.g.rotation.set(0, P.yaw, 0);
+        }
+        // kanat çırpma
+        const flap = Math.sin(performance.now() * 0.012) * 0.4;
+        if (window.__wings) { window.__wings[0].rotation.z = .35 + flap; window.__wings[1].rotation.z = -.35 - flap; }
+        // kamera arkadan takip
+        const back = new THREE.Vector3(0, 0, 1).applyQuaternion(cam.quaternion);
+        cam.position.copy(new THREE.Vector3(P.x, P.y + 1.6, P.z)).addScaledVector(back, 4.5);
+      } else if (window.__myBody) {
+        window.__myBody.g.visible = false;
+      }
       // silah animasyonu
       if (!P.air) bob += dt * P.speed * 1.6;
       const bs = Math.min(P.speed / 5.2, 1.6), air = P.air ? Math.max(-.05, Math.min(.05, P.vy * .006)) : 0;
@@ -2578,10 +2615,15 @@
         return q;
       }
     };
+    function enableFlight() {
+      P.flight = true;
+      if (window.__myBody) window.__myBody.g.visible = true;
+    }
     const ARENA = {
       R, S, cam, P, k, WEAPONS, solids, bots, donkey, pickSafeSpawn, blocked, groundAt,
       damagePlayer, respawnPlayer, spawnBullet, impactFx, startLock, ensureAudio, locked, Quality,
       startMenuMusic, startGameMusic, stopMusic, playDeathSound,
+      enableFlight,
       reload, switchTo, cycleWeapon, startInspect,
       setFire(on) {mouseDown = !!on; if (on) firePressed = true},
       remotes: [],
