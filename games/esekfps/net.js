@@ -12,6 +12,9 @@
     let banner = null;
     let resultUntil = 0;
     let chatting = false;
+    let autoEnterTimer = 0;
+    let hadLock = false;
+    let outbox = [];
 
     const S = {
         me: null,
@@ -79,6 +82,12 @@
             try {
                 ws.send(JSON.stringify(msg));
             } catch (e) {}
+            return;
+        }
+        // Bağlantı henüz kurulmadıysa isteği kaybetme: açılınca sırayla gönder.
+        if (ws && ws.readyState === 0) {
+            outbox.push(msg);
+            if (outbox.length > 24) outbox.shift();
         }
     }
 
@@ -94,6 +103,9 @@
         ws.onopen = function () {
             wsReady = true;
             send({ t: "browse" });
+            const q = outbox;
+            outbox = [];
+            for (const m of q) send(m);
             renderList();
         };
         ws.onmessage = function (ev) {
@@ -107,6 +119,7 @@
         };
         ws.onclose = function () {
             wsReady = false;
+            outbox = [];
             if (S.joined) {
                 leaveLobby(false);
                 toast("Sunucu bağlantısı koptu");
@@ -186,7 +199,6 @@
                 toast(m.msg || "Hata");
                 if (!S.joined) {
                     $("loadTxt").textContent = m.msg || "Bağlanılamadı";
-                    $("enterBtn").hidden = true;
                 }
                 break;
             default:
@@ -517,16 +529,18 @@
 
     function showLoading(txt) {
         sheet("loading");
-        $("loadTxt").textContent = txt || "Sunucuya bağlanıyor…";
-        $("enterBtn").hidden = true;
-        setTimeout(function () {
-            if (S.joined && $("loading").hidden === false) $("enterBtn").hidden = false;
-        }, 700);
+        $("loadTxt").textContent = txt || "Oyun hazırlanıyor… Arenaya otomatik girilecek";
+        clearTimeout(autoEnterTimer);
+        autoEnterTimer = setTimeout(function () {
+            if (S.joined && $("loading").hidden === false) enterArena();
+        }, 900);
     }
 
     function enterArena() {
         const A = ARENA();
         if (!S.joined) return;
+        clearTimeout(autoEnterTimer);
+        hadLock = false;
         A.netMode = true;
         S.inGame = true;
         sheet(null);
@@ -547,6 +561,7 @@
             A.touchActive = false;
             $("touch").hidden = true;
             A.startLock();
+            setBanner("BAŞLAMAK İÇİN TIKLA", 0, "Fareyi kilitlemek için ekrana tıkla");
         }
         renderMatchbar();
         renderScoreboard();
@@ -569,6 +584,8 @@
     }
 
     function leaveLobby(goServers) {
+        clearTimeout(autoEnterTimer);
+        hadLock = false;
         send({ t: "leave" });
         if (stateTimer) {
             clearInterval(stateTimer);
@@ -634,7 +651,7 @@
     function showPause() {
         renderPauseInfo();
         renderChat();
-        sheet("pause");
+        openSettings();
     }
 
     function resumeGame() {
@@ -657,17 +674,239 @@
         showPause();
     }
 
+    /* ---------- PC TUŞ ATAMA ARAYÜZÜ ---------- */
+    const BIND_ACTIONS = [
+        ["forward", "İleri"], ["back", "Geri"], ["left", "Sol"], ["right", "Sağ"],
+        ["sprint", "Koş"], ["jump", "Zıpla"], ["crouch", "Eğil / Kay"], ["reload", "Şarjör"],
+        ["inspect", "İncele"], ["weapon1", "M4A4"], ["weapon2", "Tabanca"], ["weapon3", "Bıçak"], ["chat", "Sohbet"]
+    ];
+
+    function keyLabel(code) {
+        if (!code) return "—";
+        const m = {
+            Space: "BOŞLUK", ShiftLeft: "SOL SHIFT", ShiftRight: "SAĞ SHIFT", ControlLeft: "SOL CTRL",
+            ControlRight: "SAĞ CTRL", AltLeft: "SOL ALT", AltRight: "SAĞ ALT", CapsLock: "CAPS",
+            Tab: "TAB", Enter: "ENTER", Backspace: "BACKSPACE", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→"
+        };
+        if (m[code]) return m[code];
+        return code.replace(/^Key/, "").replace(/^Digit/, "").replace(/^Numpad/, "NUM ").toUpperCase();
+    }
+
+    function renderBinds() {
+        const list = $("bindList");
+        if (!list || !ARENA().getBinds) return;
+        const b = ARENA().getBinds();
+        list.innerHTML = BIND_ACTIONS.map(function (a) {
+            return '<div class="bindRow"><span>' + a[1] + '</span><button class="bindKey" type="button" data-action="' + a[0] + '">' + keyLabel(b[a[0]]) + '</button></div>';
+        }).join("");
+        for (const btn of list.querySelectorAll(".bindKey")) {
+            btn.onclick = function () {
+                if (!ARENA().beginBind) return;
+                ARENA().beginBind(btn.dataset.action);
+                btn.classList.add("waiting");
+                btn.textContent = "TUŞA BAS…";
+            };
+        }
+    }
+
+    function openSettings() {
+        renderBinds();
+        $("pcBinds").hidden = S.ctrl !== "pc";
+        $("mobileLayout").hidden = S.ctrl !== "mobile";
+        sheet("settings");
+    }
+
+    /* ---------- MOBİL BUTON DÜZENLEYİCİ ---------- */
+    const LAYOUT_KEY = "esekfps.mobileLayout";
+    let layout = {};
+    try {
+        layout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}") || {};
+    } catch (e) {}
+    let leSelected = null,
+        leDrag = null;
+
+    function layoutItems() {
+        const list = [...document.querySelectorAll("#touch .tbtn")];
+        const wsel = $("wsel");
+        if (wsel) list.push(wsel);
+        return list;
+    }
+
+    function applyLayout() {
+        for (const id in layout) {
+            const el = $(id), cfg = layout[id];
+            if (!el || !cfg) continue;
+            if (cfg.x != null && cfg.y != null) {
+                el.style.left = cfg.x + "%";
+                el.style.top = cfg.y + "%";
+                el.style.right = "auto";
+                el.style.bottom = "auto";
+            }
+            if (cfg.o != null) el.style.opacity = cfg.o;
+            if (id === "wsel") {
+                const s = Number(cfg.s) || 1;
+                el.dataset.s = s;
+                el.style.transform = s !== 1 ? "scale(" + s + ")" : "";
+                el.style.transformOrigin = "top left";
+            } else {
+                if (cfg.w) el.style.width = cfg.w + "px";
+                if (cfg.h) el.style.height = cfg.h + "px";
+            }
+        }
+    }
+
+    function persistLayout() {
+        const next = {};
+        for (const el of layoutItems()) {
+            const r = el.getBoundingClientRect();
+            const cfg = {
+                x: +(r.left / innerWidth * 100).toFixed(2),
+                y: +(r.top / innerHeight * 100).toFixed(2),
+                o: +(el.style.opacity || 1)
+            };
+            if (el.id === "wsel") cfg.s = +(el.dataset.s || 1);
+            else {
+                cfg.w = Math.round(r.width);
+                cfg.h = Math.round(r.height);
+            }
+            next[el.id] = cfg;
+        }
+        layout = next;
+        try {
+            localStorage.setItem(LAYOUT_KEY, JSON.stringify(next));
+        } catch (e) {}
+    }
+
+    function resetMobileLayout() {
+        layout = {};
+        try {
+            localStorage.removeItem(LAYOUT_KEY);
+        } catch (e) {}
+        for (const el of layoutItems()) {
+            el.style.left = el.style.top = el.style.right = el.style.bottom = "";
+            el.style.width = el.style.height = "";
+            el.style.opacity = el.style.transform = el.style.transformOrigin = "";
+            delete el.dataset.s;
+            el.classList.remove("le-selected");
+        }
+        leSelected = null;
+        const sel = $("leSel");
+        if (sel) sel.textContent = "Bir butona dokun, sürükle.";
+        $("leSize").value = 100;
+        $("leOpacity").value = 85;
+        toast("Mobil düzen sıfırlandı");
+    }
+
+    function selectLayoutItem(el) {
+        for (const item of layoutItems()) item.classList.remove("le-selected");
+        leSelected = el;
+        el.classList.add("le-selected");
+        const label = el.id === "wsel" ? "Silah seçici" : (el.textContent || "Buton").trim();
+        $("leSel").textContent = "Seçili: " + label;
+        const baseW = Number(el.dataset.baseW) || el.offsetWidth || 1;
+        const curW = el.getBoundingClientRect().width || baseW;
+        const scale = el.id === "wsel" ? (Number(el.dataset.s) || 1) : curW / baseW;
+        $("leSize").value = Math.max(60, Math.min(160, Math.round(scale * 100)));
+        $("leOpacity").value = Math.max(20, Math.min(100, Math.round((parseFloat(getComputedStyle(el).opacity) || 1) * 100)));
+    }
+
+    function openLayoutEditor() {
+        if (S.ctrl !== "mobile") return toast("Önce mobil kontrolü seç");
+        if (!S.inGame) return toast("Önce oyuna gir");
+        clearTimeout(autoEnterTimer);
+        sheet(null);
+        $("menu").hidden = true;
+        $("hud").hidden = false;
+        $("touch").hidden = false;
+        ARENA().touchActive = false;
+        document.body.classList.add("layout-edit");
+        $("layoutEditor").hidden = false;
+        for (const el of layoutItems()) {
+            if (!el.dataset.baseW) {
+                const r = el.getBoundingClientRect();
+                if (r.width) {
+                    el.dataset.baseW = r.width;
+                    el.dataset.baseH = r.height;
+                }
+            }
+        }
+        applyLayout();
+        leSelected = null;
+        $("leSel").textContent = "Bir butona dokun, sürükle.";
+    }
+
+    function closeLayoutEditor(save) {
+        if (save) persistLayout();
+        document.body.classList.remove("layout-edit");
+        $("layoutEditor").hidden = true;
+        for (const el of layoutItems()) el.classList.remove("le-selected");
+        leSelected = null;
+        $("touch").hidden = true;
+        sheet("settings");
+    }
+
+    function bindLayoutEditor() {
+        const touch = $("touch");
+        if (!touch || touch.dataset.leBound) return;
+        touch.dataset.leBound = "1";
+        touch.addEventListener("pointerdown", function (e) {
+            if (!document.body.classList.contains("layout-edit")) return;
+            const item = e.target.closest ? e.target.closest(".tbtn, #wsel") : null;
+            if (!item || !touch.contains(item) || item === touch) return;
+            e.preventDefault();
+            e.stopPropagation();
+            selectLayoutItem(item);
+            const r = item.getBoundingClientRect();
+            leDrag = {el: item, dx: e.clientX - r.left, dy: e.clientY - r.top};
+        }, true);
+        document.addEventListener("pointermove", function (e) {
+            if (!leDrag) return;
+            e.preventDefault();
+            const el = leDrag.el, r = el.getBoundingClientRect();
+            let x = e.clientX - leDrag.dx, y = e.clientY - leDrag.dy;
+            x = Math.max(0, Math.min(innerWidth - r.width, x));
+            y = Math.max(0, Math.min(innerHeight - r.height, y));
+            el.style.left = (x / innerWidth * 100).toFixed(2) + "%";
+            el.style.top = (y / innerHeight * 100).toFixed(2) + "%";
+            el.style.right = "auto";
+            el.style.bottom = "auto";
+        }, true);
+        document.addEventListener("pointerup", function () {
+            leDrag = null;
+        }, true);
+        $("leSize").addEventListener("input", function (e) {
+            if (!leSelected) return;
+            const s = Number(e.target.value) / 100;
+            if (leSelected.id === "wsel") {
+                leSelected.dataset.s = s;
+                leSelected.style.transform = "scale(" + s + ")";
+                leSelected.style.transformOrigin = "top left";
+            } else {
+                const bw = Number(leSelected.dataset.baseW) || leSelected.offsetWidth || 60;
+                const bh = Number(leSelected.dataset.baseH) || leSelected.offsetHeight || 60;
+                leSelected.style.width = (bw * s) + "px";
+                leSelected.style.height = (bh * s) + "px";
+            }
+        });
+        $("leOpacity").addEventListener("input", function (e) {
+            if (leSelected) leSelected.style.opacity = (Number(e.target.value) / 100).toFixed(2);
+        });
+    }
+
     /* ---------- ESC / pointer lock ---------- */
 
     function onLockChange(lockedNow) {
         if (lockedNow) {
+            hadLock = true;
             sheet(null);
+            setBanner(null);
             $("menu").hidden = true;
             $("hud").hidden = false;
             return;
         }
         if (S.inGame) {
             $("hud").hidden = false;
+            if (!hadLock) return; // otomatik girişte kilit henüz alınmadıysa duraklatma
             if (chatting) return; // sohbete yazarken duraklatma ekranı açılmasın
             showPause();
             return;
@@ -769,9 +1008,9 @@
             sheet("servers");
         };
         $("loadCancel").onclick = function () {
+            clearTimeout(autoEnterTimer);
             leaveLobby(true);
         };
-        $("enterBtn").onclick = enterArena;
         $("pMinus").onclick = function () {
             setMax(cfgMax() - 1);
         };
@@ -818,11 +1057,25 @@
             showLoading("Lobi kuruluyor…");
         };
         $("resume").onclick = resumeGame;
-        $("settingsBtn").onclick = function () {
-            sheet("settings");
-        };
+        $("settingsBtn").onclick = openSettings;
+        $("settingsResume").onclick = resumeGame;
         $("settingsBack").onclick = function () {
             sheet("pause");
+        };
+        $("bindsReset").onclick = function () {
+            ARENA().resetBinds();
+            renderBinds();
+            toast("PC tuşları sıfırlandı");
+        };
+        $("openLayout").onclick = openLayoutEditor;
+        $("layoutReset").onclick = function () {
+            resetMobileLayout();
+        };
+        $("leSave").onclick = function () {
+            closeLayoutEditor(true);
+        };
+        $("leReset").onclick = function () {
+            resetMobileLayout();
         };
         $("chatSend").onclick = sendChat;
         $("chatInput").addEventListener("keydown", function (e) {
@@ -861,10 +1114,13 @@
             setCtrl("mobile");
         };
         bindTouch();
+        bindLayoutEditor();
+        applyLayout();
         window.addEventListener("keydown", function (e) {
             if (e.code === "Tab" && S.inGame) e.preventDefault();
             if (!S.inGame || !S.joined || chatting) return;
-            if (e.code === "KeyT" || e.code === "Enter") {
+            const chatKey = ARENA().getBinds ? ARENA().getBinds().chat : "KeyT";
+            if (e.code === chatKey || e.code === "Enter") {
                 e.preventDefault();
                 openChat();
             }
@@ -890,12 +1146,15 @@
         $("keysMobile").hidden = !mobile;
         const active = mobile && S.inGame;
         $("touch").hidden = !active;
+        if ($("pcBinds")) $("pcBinds").hidden = mobile;
+        if ($("mobileLayout")) $("mobileLayout").hidden = !mobile;
         ARENA().touchActive = active;
     }
 
     function hold(el, fn) {
         if (!el) return;
         el.addEventListener("pointerdown", function (e) {
+            if (document.body.classList.contains("layout-edit")) return;
             e.preventDefault();
             try {
                 el.setPointerCapture(e.pointerId);
@@ -934,15 +1193,15 @@
             knob.style.top = baseY + ny * R + "px";
             knob.style.bottom = "auto";
             const kk = ARENA().k;
-            kk.KeyW = ny < -0.35;
-            kk.KeyS = ny > 0.35;
-            kk.KeyA = nx < -0.35;
-            kk.KeyD = nx > 0.35;
-            kk.ShiftLeft = ny < -0.85;
+            kk.__joyF = ny < -0.35;
+            kk.__joyB = ny > 0.35;
+            kk.__joyL = nx < -0.35;
+            kk.__joyR = nx > 0.35;
+            kk.__joySprint = ny < -0.85;
         }
 
         movePad.addEventListener("pointerdown", function (e) {
-            if (!S.inGame) return;
+            if (!S.inGame || document.body.classList.contains("layout-edit")) return;
             stickId = e.pointerId;
             const rect = base.getBoundingClientRect();
             baseX = rect.left + rect.width / 2;
@@ -968,7 +1227,7 @@
             if (e.pointerId !== stickId) return;
             stickId = null;
             const kk = ARENA().k;
-            kk.KeyW = kk.KeyS = kk.KeyA = kk.KeyD = kk.ShiftLeft = false;
+            kk.__joyF = kk.__joyB = kk.__joyL = kk.__joyR = kk.__joySprint = false;
             base.style.opacity = "0.5";
             knob.style.opacity = "0.5";
             setStick(0, 0);
@@ -980,7 +1239,7 @@
             lx = 0,
             ly = 0;
         lookPad.addEventListener("pointerdown", function (e) {
-            if (!S.inGame) return;
+            if (!S.inGame || document.body.classList.contains("layout-edit")) return;
             lookId = e.pointerId;
             lx = e.clientX;
             ly = e.clientY;
@@ -1010,10 +1269,10 @@
             ARENA().setFire(on);
         });
         hold($("tJump"), function (on) {
-            ARENA().k.Space = on;
+            ARENA().k.__mJump = on;
         });
         hold($("tCrouch"), function (on) {
-            ARENA().k.KeyC = on;
+            ARENA().k.__mCrouch = on;
         });
         hold($("tSlide"), function (on) {
             if (on) ARENA().startSlide();
@@ -1026,7 +1285,7 @@
         });
         for (const b of document.querySelectorAll("#wsel [data-w]")) {
             b.onclick = function () {
-                if (!S.inGame) return;
+                if (!S.inGame || document.body.classList.contains("layout-edit")) return;
                 ARENA().switchTo(b.dataset.w);
                 renderWeapons();
             };
@@ -1087,6 +1346,7 @@
     }
 
     window.ARENA_UI = {
+        onBindChanged: renderBinds,
         openServers: function () {
             if (window.ARENA && typeof window.ARENA.ensureAudio === "function") window.ARENA.ensureAudio();
             if (window.ARENA && typeof window.ARENA.startMenuMusic === "function") window.ARENA.startMenuMusic();
@@ -1119,9 +1379,16 @@
         document.addEventListener("click", function () {
             if (!window.ARENA) return;
             if (typeof window.ARENA.ensureAudio === "function") window.ARENA.ensureAudio();
+            if (S.inGame && S.ctrl === "pc" && !document.pointerLockElement && !chatting &&
+                $("pause").hidden && $("settings").hidden && $("layoutEditor").hidden && $("result").hidden) {
+                window.ARENA.startLock();
+            }
             const menu = $("menu");
             if (menu && !menu.hidden && typeof window.ARENA.startMenuMusic === "function") window.ARENA.startMenuMusic();
         });
+        document.addEventListener("keydown", function () {
+            if (window.ARENA && typeof window.ARENA.ensureAudio === "function") window.ARENA.ensureAudio();
+        }, true);
         requestAnimationFrame(frame);
         if (location.hash === "#online") window.ARENA_UI.openServers();
     }

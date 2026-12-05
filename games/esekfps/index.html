@@ -1268,6 +1268,154 @@
       width: 60px;
       height: 60px
     }
+
+    /* ---------- TUŞ ATAMA / MOBİL DÜZEN ---------- */
+    .bindList {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px
+    }
+
+    .bindRow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .035);
+      border: 1px solid rgba(255, 255, 255, .07)
+    }
+
+    .bindRow span {
+      font-size: 13px;
+      opacity: .85
+    }
+
+    .bindKey {
+      min-width: 112px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(255, 255, 255, .06);
+      color: var(--fg);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      cursor: pointer
+    }
+
+    .bindKey:hover,
+    .bindKey.waiting {
+      border-color: #e8a33d;
+      color: #ffd97a
+    }
+
+    #mobileLayout .btn {
+      width: 100%;
+      margin-top: 8px
+    }
+
+    #layoutEditor {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none
+    }
+
+    .le-bar {
+      position: absolute;
+      left: 84px;
+      top: max(8px, env(safe-area-inset-top));
+      bottom: auto;
+      transform: none;
+      width: min(190px, 52vw);
+      max-height: 36vh;
+      overflow: auto;
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: rgba(8, 10, 14, .94);
+      border: 1px solid rgba(255, 212, 59, .38);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px
+    }
+
+    .le-title {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .14em;
+      color: #ffd97a
+    }
+
+    .le-hint {
+      font-size: 10px;
+      line-height: 1.35;
+      opacity: .6
+    }
+
+    .le-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px
+    }
+
+    .le-controls label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 9px;
+      letter-spacing: .08em;
+      opacity: .8
+    }
+
+    .le-controls input[type=range] {
+      width: 92px;
+      accent-color: #e8a33d
+    }
+
+    .le-controls .btn {
+      padding: 7px 10px;
+      font-size: 10px
+    }
+
+    body.layout-edit #chat,
+    body.layout-edit #sb,
+    body.layout-edit #matchbar,
+    body.layout-edit #feed,
+    body.layout-edit #banner,
+    body.layout-edit #hpbox,
+    body.layout-edit #ammo,
+    body.layout-edit #wname,
+    body.layout-edit #slots,
+    body.layout-edit #death,
+    body.layout-edit #hitinfo,
+    body.layout-edit #st,
+    body.layout-edit #shield-ui,
+    body.layout-edit #shield-vig,
+    body.layout-edit .dmg-edge,
+    body.layout-edit #dmg-arrow-wrap {
+      display: none !important
+    }
+
+    body.layout-edit #touch .tbtn,
+    body.layout-edit #wsel {
+      outline: 1px dashed rgba(255, 212, 59, .85);
+      cursor: move;
+      touch-action: none
+    }
+
+    body.layout-edit .le-selected {
+      outline: 2px solid #ffd43b !important;
+      box-shadow: 0 0 0 4px rgba(255, 212, 59, .22) !important
+    }
   </style>
   <link rel="icon" type="image/svg+xml" href="/games/esekfps/assets/esekfps-cover.svg?v=4">
   </head>
@@ -1369,7 +1517,6 @@
       <div class="spin" style="margin:6px auto 18px"></div>
       <h2 style="font-size:20px">Lobiye Bağlanılıyor…</h2>
       <p class="hint" id="loadTxt">Sunucuya bağlanıyor</p>
-      <button class="btn primary" id="enterBtn" style="width:100%;margin-top:6px" hidden>ARENAYA GİR</button>
       <button class="btn ghost small" id="loadCancel" style="margin-top:10px">İPTAL</button>
     </div>
   </div>
@@ -1387,9 +1534,9 @@
   </div>
 
   <div class="sheet" id="settings" hidden>
-    <div class="panel" style="width:min(420px,94vw)">
+    <div class="panel" style="width:min(540px,96vw)">
       <h2>Ayarlar</h2>
-      <p class="hint">Grafik kalitesi zayıf cihazlarda oyunu rahatlatır.</p>
+      <p class="hint">Grafik ve kontroller. Seçili kontrol moduna göre ayarlar değişir.</p>
       <div class="field" id="qField">
         <label>Grafik kalitesi</label>
         <div class="seg">
@@ -1398,8 +1545,34 @@
           <button id="qLow" type="button">DÜŞÜK</button>
         </div>
       </div>
+      <div class="field" id="pcBinds">
+        <label>PC TUŞ ATAMALARI</label>
+        <p class="hint" style="margin:0 0 6px">Değiştirmek için tuşa tıkla, sonra istediğin tuşa bas.</p>
+        <div class="bindList" id="bindList"></div>
+        <button class="btn ghost small" id="bindsReset" type="button" style="width:100%;margin-top:10px">PC TUŞLARINI SIFIRLA</button>
+      </div>
+      <div class="field" id="mobileLayout">
+        <label>MOBİL BUTONLAR</label>
+        <p class="hint" style="margin:0 0 8px">Butonların yerini, boyutunu ve opaklığını ayarla. Değişiklikler bu cihazda saklanır.</p>
+        <button class="btn primary small" id="openLayout" type="button">BUTONLARI DÜZENLE</button>
+        <button class="btn ghost small" id="layoutReset" type="button">MOBİL DÜZENİ SIFIRLA</button>
+      </div>
       <div class="foot" style="flex-direction:column;align-items:stretch;gap:10px">
+        <button class="btn primary" id="settingsResume" type="button">DEVAM ET</button>
         <button class="btn ghost" id="settingsBack" type="button">GERİ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="layoutEditor" hidden>
+    <div class="le-bar">
+      <div class="le-title">MOBİL DÜZEN</div>
+      <div class="le-hint" id="leSel">Bir butona dokun, sürükle. Boyut/opaklık için seç.</div>
+      <div class="le-controls">
+        <label>BOYUT <input id="leSize" type="range" min="60" max="160" value="100"></label>
+        <label>OPAKLIK <input id="leOpacity" type="range" min="20" max="100" value="85"></label>
+        <button class="btn primary" id="leSave" type="button">KAYDET VE ÇIK</button>
+        <button class="btn ghost" id="leReset" type="button">SIFIRLA</button>
       </div>
     </div>
   </div>
@@ -1475,6 +1648,29 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     const $ = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), lerp = (a, b, t) => a + (b - a) * t;
+
+    /* ---------- PC TUŞ ATAMALARI ---------- */
+    const DEFAULT_BINDS = {forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', sprint: 'ShiftLeft', jump: 'Space', crouch: 'KeyC', reload: 'KeyR', inspect: 'KeyY', weapon1: 'Digit1', weapon2: 'Digit2', weapon3: 'Digit3', chat: 'KeyT'};
+    let binds = Object.assign({}, DEFAULT_BINDS), bindCapture = null;
+    try {
+      const savedBinds = JSON.parse(localStorage.getItem('esekfps.binds') || 'null');
+      if (savedBinds) for (const a in DEFAULT_BINDS) if (typeof savedBinds[a] === 'string') binds[a] = savedBinds[a];
+    } catch (e) {}
+    function saveBinds() {try {localStorage.setItem('esekfps.binds', JSON.stringify(binds))} catch (e) {}}
+    function resetKeyState() {for (const code in k) k[code] = false; mouseDown = false; firePressed = false}
+    function setBind(action, code) {
+      if (!(action in DEFAULT_BINDS)) return;
+      const prev = binds[action];
+      for (const a in binds) if (a !== action && binds[a] === code) binds[a] = prev;
+      binds[action] = code;
+      saveBinds(); resetKeyState();
+      if (window.ARENA_UI && window.ARENA_UI.onBindChanged) window.ARENA_UI.onBindChanged(action, code);
+    }
+    function resetBinds() {
+      binds = Object.assign({}, DEFAULT_BINDS);
+      saveBinds(); resetKeyState();
+      if (window.ARENA_UI && window.ARENA_UI.onBindChanged) window.ARENA_UI.onBindChanged();
+    }
     const R = new THREE.WebGLRenderer({antialias: true}); R.setSize(innerWidth, innerHeight); R.setPixelRatio(Math.min(devicePixelRatio, 2));
     document.body.prepend(R.domElement);
     const S = new THREE.Scene(); S.background = new THREE.Color(0x9dc0da); S.fog = new THREE.Fog(0xd6dbcb, 70, 210);
@@ -2613,6 +2809,7 @@
       if (blood) sndKnifeHit(); else sndKnifeClank(); // vurma ile boş vurma farklı ses
     }
     function shoot() {
+      ensureAudio();
       if (P.dead || RL.on) return;
       const now = performance.now(); if (now < nextShot) return;
       if (insp.on) insp.on = false;
@@ -2703,14 +2900,21 @@
     /* ---------- GİRDİ ---------- */
     const k = {};
     addEventListener('keydown', e => {
+      if (bindCapture) {
+        e.preventDefault(); e.stopPropagation();
+        const action = bindCapture; bindCapture = null;
+        if (e.code !== 'Escape') setBind(action, e.code);
+        else if (window.ARENA_UI && window.ARENA_UI.onBindChanged) window.ARENA_UI.onBindChanged();
+        return;
+      }
       if (!locked() || P.dead) return; k[e.code] = true;
-      if (e.code === 'Space') e.preventDefault();
-      if (e.code === 'KeyR') reload();
-      if (e.code === 'KeyY' && !e.repeat) startInspect();
-      if (e.code === 'Digit1' || e.code === 'Numpad1') switchTo('rifle');
-      if (e.code === 'Digit2' || e.code === 'Numpad2') switchTo('pistol');
-      if (e.code === 'Digit3' || e.code === 'Numpad3') switchTo('knife');
-      if (e.code === 'KeyC' && !e.repeat && P.sprint && !P.air && P.slide <= 0) startSlide();
+      if (e.code === binds.jump) e.preventDefault();
+      if (e.code === binds.reload) reload();
+      if (e.code === binds.inspect && !e.repeat) startInspect();
+      if (e.code === binds.weapon1) switchTo('rifle');
+      if (e.code === binds.weapon2) switchTo('pistol');
+      if (e.code === binds.weapon3) switchTo('knife');
+      if (e.code === binds.crouch && !e.repeat && P.sprint && !P.air && P.slide <= 0) startSlide();
     });
     addEventListener('keyup', e => k[e.code] = false);
     addEventListener('mousedown', e => {if (locked() && !P.dead && e.button === 0) {mouseDown = true; firePressed = true} });
@@ -2762,11 +2966,12 @@
       }
       gunRoot.visible = true;
 
-      const fwd = (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0), str = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+      const fwd = (k[binds.forward] ? 1 : 0) - (k[binds.back] ? 1 : 0) + (k.__joyF ? 1 : 0) - (k.__joyB ? 1 : 0);
+      const str = (k[binds.right] ? 1 : 0) - (k[binds.left] ? 1 : 0) + (k.__joyR ? 1 : 0) - (k.__joyL ? 1 : 0), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
       let wx = -sy * fwd + cy * str, wz = -cy * fwd - sy * str; const l = Math.hypot(wx, wz); if (l > 0) {wx /= l; wz /= l}
       P.wx = wx; P.wz = wz; const ground = P.y <= P.gy + .001;
-      P.crouch = !!k.KeyC && P.slide <= 0 && !P.flight; // uçuşta C alçalır, kamera eğilmez
-      P.sprint = !!k.ShiftLeft && fwd > 0 && !P.crouch;
+      P.crouch = !!(k[binds.crouch] || k.__mCrouch) && P.slide <= 0 && !P.flight; // uçuşta C alçalır, kamera eğilmez
+      P.sprint = !!(k[binds.sprint] || k.__joySprint) && fwd > 0 && !P.crouch;
       let vx, vz;
       if (P.slide > 0) {P.slide -= dt; const f = Math.max(P.slide / 2.2, 0); vx = P.sdx * (2.8 + 15 * f); vz = P.sdz * (2.8 + 15 * f)}
       else {const sp = P.crouch ? 2.6 : P.sprint ? 8.5 : 5.2; vx = wx * sp; vz = wz * sp}
@@ -2774,13 +2979,13 @@
       let nx = P.x + vx * dt; if (!blocked(nx, P.z, .35, P.y, pHeight)) P.x = nx;
       let nz = P.z + vz * dt; if (!blocked(P.x, nz, .35, P.y, pHeight)) P.z = nz;
       if (P.flight) {
-        if (k.Space) P.vy = 6; else if (k.KeyC) P.vy = -6; else P.vy *= 0.88;
+        if (k[binds.jump] || k.__mJump) P.vy = 6; else if (k[binds.crouch] || k.__mCrouch) P.vy = -6; else P.vy *= 0.88;
         P.y += P.vy * dt;
         P.gy = P.y;
         P.air = true;
       } else {
         P.gy = groundAt(P.x, P.z, P.y);
-        if (k.Space && ground) {P.vy = 7.8; P.slide = 0}
+        if ((k[binds.jump] || k.__mJump) && ground) {P.vy = 7.8; P.slide = 0}
         P.vy -= 24 * dt; P.y += P.vy * dt;
         if (P.y < P.gy) {P.y = P.gy; if (P.vy < -4) P.land = Math.min(.18, -P.vy * .012); P.vy = 0}
         P.air = P.y > P.gy + .02;
@@ -2943,8 +3148,9 @@
       damagePlayer, respawnPlayer, spawnBullet, impactFx, startLock, ensureAudio, locked, Quality,
       startMenuMusic, startGameMusic, stopMusic, playDeathSound,
       enableFlight, netState, animRemote, startSlide,
+      getBinds: () => Object.assign({}, binds), beginBind: (a) => {bindCapture = a in DEFAULT_BINDS ? a : null}, setBind, resetBinds,
       reload, switchTo, cycleWeapon, startInspect,
-      setFire(on) {mouseDown = !!on; if (on) firePressed = true},
+      setFire(on) {ensureAudio(); mouseDown = !!on; if (on) firePressed = true},
       remotes: [],
       onRemoteHit: null,
       get touchActive() {return touchActive},
