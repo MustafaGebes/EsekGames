@@ -160,6 +160,8 @@ function createArena() {
             z: 0,
             yaw: 0,
             pitch: 0,
+            wp: "r",
+            anim: 0,
             lastState: 0
         };
         lobby.players.set(id, player);
@@ -255,6 +257,8 @@ function createArena() {
         p.z = Number(m.z) || 0;
         p.yaw = Number(m.yaw) || 0;
         p.pitch = Number(m.pitch) || 0;
+        p.wp = m.w === "p" ? "p" : m.w === "k" ? "k" : "r";
+        p.anim = clamp(Math.round(Number(m.a) || 0), 0, 511);
         // can sunucuda tutulur: istemcinin gönderdiği hp dikkate alınmaz
     }
 
@@ -342,7 +346,7 @@ function createArena() {
                         lobby.state = "waiting";
                         broadcast(lobby, { t: "lobby", lobby: stateOf(lobby) });
                     } else {
-                        beginCountdown(lobby);
+                        startMatch(lobby);
                     }
                 }
             }
@@ -356,7 +360,7 @@ function createArena() {
             const d = [];
             const s = [];
             for (const p of lobby.players.values()) {
-                d.push([p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), r2(p.pitch), p.dead ? 1 : 0]);
+                d.push([p.id, r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), r2(p.pitch), p.dead ? 1 : 0, p.wp || "r", p.anim || 0]);
                 s.push([p.id, p.kills, p.deaths]);
             }
             sendAll(playersOf(lobby), { t: "snap", d, s });

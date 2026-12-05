@@ -1116,39 +1116,197 @@
       font-size: 12px;
       opacity: .6
     }
+
+    /* ---------- MENÜ V2 ---------- */
+    #menu {
+      background:
+        radial-gradient(900px 520px at 50% -10%, rgba(232, 163, 61, .2), transparent 62%),
+        radial-gradient(720px 520px at 105% 105%, rgba(47, 111, 168, .18), transparent 60%),
+        linear-gradient(160deg, #1b150e 0%, #0b0907 62%, #120e09 100%);
+      gap: 0;
+      padding: 28px 16px;
+      overflow-y: auto;
+      justify-content: flex-start
+    }
+
+    #menu::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(255, 255, 255, .022) 46px 47px), repeating-linear-gradient(65deg, transparent 0 70px, rgba(255, 255, 255, .018) 70px 71px);
+      pointer-events: none
+    }
+
+    #menu::after {
+      content: "";
+      position: absolute;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 163, 61, .16);
+      box-shadow: 0 0 0 64px rgba(232, 163, 61, .035), 0 0 0 128px rgba(232, 163, 61, .018);
+      top: -210px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none
+    }
+
+    .menu-card {
+      position: relative;
+      z-index: 1;
+      margin: auto;
+      width: min(560px, 94vw);
+      padding: 32px 30px 24px;
+      text-align: center;
+      border-radius: 22px;
+      border: 1px solid rgba(232, 163, 61, .28);
+      background: linear-gradient(165deg, rgba(35, 28, 19, .9), rgba(12, 11, 9, .94));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .06)
+    }
+
+    .menu-eyebrow {
+      font-size: 10px;
+      letter-spacing: .42em;
+      color: #e8a33d;
+      opacity: .8;
+      margin-bottom: 12px
+    }
+
+    #menu .brand {
+      font-size: clamp(38px, 9vw, 76px);
+      letter-spacing: .04em;
+      text-shadow: 0 3px 0 #6b4210, 0 0 44px rgba(232, 163, 61, .24)
+    }
+
+    #menu .brand small {
+      letter-spacing: .5em;
+      color: #ffd97a;
+      opacity: .82
+    }
+
+    #menu .sub {
+      max-width: 440px;
+      margin: 13px auto 18px;
+      font-size: 13px;
+      opacity: .68
+    }
+
+    .menu-badges {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px
+    }
+
+    .menu-badges span {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .04);
+      color: #e9dcc2
+    }
+
+    #menu .menuBtns {
+      width: 100%;
+      gap: 10px
+    }
+
+    #menu .btn.primary {
+      box-shadow: 0 10px 30px rgba(232, 163, 61, .26), inset 0 1px 0 rgba(255, 255, 255, .35)
+    }
+
+    #menu .btn.ghost {
+      background: rgba(255, 255, 255, .045)
+    }
+
+    #menu .ctrlpick {
+      margin: 18px auto 0
+    }
+
+    #menu .keys {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      font-size: 11px;
+      opacity: .6;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      text-align: left
+    }
+
+    .menu-note {
+      margin-top: 14px;
+      font-size: 9px;
+      letter-spacing: .18em;
+      opacity: .32
+    }
+
+    @media (max-height: 760px) {
+      .menu-card {
+        padding: 22px 20px 18px
+      }
+
+      .menu-badges {
+        margin-bottom: 12px
+      }
+
+      #menu .sub {
+        margin: 9px auto 13px
+      }
+
+      #menu .ctrlpick {
+        margin-top: 12px
+      }
+    }
+
+    #tSlide {
+      right: 104px;
+      bottom: 268px;
+      width: 60px;
+      height: 60px
+    }
   </style>
   <link rel="icon" type="image/svg+xml" href="/games/esekfps/assets/esekfps-cover.svg?v=4">
   </head>
 
 <body>
   <div id="menu">
-    <div class="brand">EŞEK ARENA<small>ONLINE FPS</small></div>
-    <p class="sub">Eşek komando, M4A4, tabanca ve bıçak. Lobi kur, arkadaşlarını çağır, arenada hepsini biç.</p>
-    <div class="presence-line" data-presence="mine"></div>
-    <div class="menuBtns">
-      <button class="btn primary" id="play">OYNA</button>
-      <a class="btn ghost" id="exitGame" href="/">OYUNDAN ÇIK</a>
-    </div>
-    <div class="keys" id="keysPC">
-      <span><b>W A S D</b> hareket</span><span><b>Fare</b> nişan / <b>Sol tık</b> ateş</span>
-      <span><b>Shift</b> koş</span><span><b>Boşluk</b> zıpla</span>
-      <span><b>C</b> eğil</span><span><b>Koşarken C</b> kay</span>
-      <span><b>R</b> şarjör değiştir</span><span><b>1 2 3</b> silah değiştir</span>
-      <span><b>Y</b> silahı incele</span><span><b>Fare tekeri</b> silah değiştir</span>
-      <span><b>Esc</b> menü</span>
-    </div>
-    <div class="keys" id="keysMobile" hidden>
-      <span><b>Sol joystick</b> hareket</span><span><b>Sağ taraf</b> nişan</span>
-      <span><b>ATEŞ</b> ateş et</span><span><b>ZIPLA</b> zıpla</span>
-      <span><b>EĞİL</b> eğil</span><span><b>ŞARJÖR</b> şarjör değiştir</span>
-      <span><b>SİLAH</b> silah değiştir</span><span><b>MENÜ</b> menü</span>
-    </div>
-    <div class="ctrlpick">
-      <div class="ctrlpick-label">KONTROL</div>
-      <div class="seg" id="ctrlSeg">
-        <button id="ctrlPC" class="on" type="button">PC KONTROL</button>
-        <button id="ctrlMobile" type="button">MOBİL KONTROL</button>
+    <div class="menu-card">
+      <div class="menu-eyebrow">ESEK GAMES • ARENA</div>
+      <div class="brand">EŞEK ARENA<small>ONLINE FPS</small></div>
+      <p class="sub">Eşek komando, M4A4, tabanca ve bıçak. Lobi kur, arkadaşlarını çağır, arenada hepsini biç.</p>
+      <div class="menu-badges"><span>10 KİŞİYE KADAR</span><span>3 SİLAH</span><span>TAKIM YOK • HERKES TEK</span></div>
+      <div class="presence-line" data-presence="mine"></div>
+      <div class="menuBtns">
+        <button class="btn primary" id="play">OYNA</button>
+        <a class="btn ghost" id="exitGame" href="/">OYUNDAN ÇIK</a>
       </div>
+      <div class="keys" id="keysPC">
+        <span><b>W A S D</b> hareket</span><span><b>Fare</b> nişan / <b>Sol tık</b> ateş</span>
+        <span><b>Shift</b> koş</span><span><b>Boşluk</b> zıpla</span>
+        <span><b>C</b> eğil</span><span><b>Koşarken C</b> kay</span>
+        <span><b>R</b> şarjör değiştir</span><span><b>1 2 3</b> silah değiştir</span>
+        <span><b>Y</b> silahı incele</span><span><b>Fare tekeri</b> silah değiştir</span>
+        <span><b>Esc</b> menü</span>
+      </div>
+      <div class="keys" id="keysMobile" hidden>
+        <span><b>Sol joystick</b> hareket</span><span><b>Sağ taraf</b> nişan</span>
+        <span><b>ATEŞ</b> ateş et</span><span><b>ZIPLA</b> zıpla</span>
+        <span><b>EĞİL</b> eğil</span><span><b>KAY</b> kay</span>
+        <span><b>ŞARJÖR</b> şarjör değiştir</span><span><b>SİLAH</b> silah değiştir</span>
+        <span><b>MENÜ</b> menü</span>
+      </div>
+      <div class="ctrlpick">
+        <div class="ctrlpick-label">KONTROL</div>
+        <div class="seg" id="ctrlSeg">
+          <button id="ctrlPC" class="on" type="button">PC KONTROL</button>
+          <button id="ctrlMobile" type="button">MOBİL KONTROL</button>
+        </div>
+      </div>
+      <div class="menu-note">M4A4 • TABANCA • BIÇAK &nbsp;|&nbsp; TAKTİK FPS</div>
     </div>
   </div>
   <div class="sheet" id="servers" hidden>
@@ -1301,6 +1459,7 @@
       <button class="tbtn" id="tFire" type="button">ATEŞ</button>
       <button class="tbtn small" id="tJump" type="button">ZIPLA</button>
       <button class="tbtn small" id="tCrouch" type="button">EĞİL</button>
+      <button class="tbtn small" id="tSlide" type="button">KAY</button>
       <button class="tbtn small" id="tReload" type="button">ŞARJÖR</button>
       <button class="tbtn small" id="tSwap" type="button">SİLAH</button>
       <button class="tbtn small" id="tMenu" type="button">MENÜ</button>
@@ -1724,7 +1883,7 @@
     /* ---------- OYUNCU ---------- */
     const startSp = SPAWN_POINTS[Math.floor(Math.random() * SPAWN_POINTS.length)];
     const P = {x: startSp.x, y: startSp.y, z: startSp.z, vy: 0, gy: startSp.y, yaw: startSp.yaw, pitch: 0, eye: 1.6, slide: 0, sdx: 0, sdz: 0, wx: 0, wz: 0, sprint: false, crouch: false, land: 0, air: false, speed: 0, hp: 100, maxHp: 100, dead: false, respawnT: 0, shield: 3.0, killer: '', flight: false};
-    const rec = {p: 0, y: 0}; let heat = 0, kick = 0, nextShot = 0, bob = 0, kills = 0, mouseDown = false, firePressed = false, shots = 0;
+    const rec = {p: 0, y: 0}; let heat = 0, kick = 0, nextShot = 0, lastShotAt = 0, bob = 0, kills = 0, mouseDown = false, firePressed = false, shots = 0;
     const RL = {on: false, t: 0, s1: false, s2: false, s3: false, dur: 2};
     function blocked(x, z, r, feet, height = 1.65) {
       if (Math.abs(x) > MAP_LIMIT || Math.abs(z) > MAP_LIMIT) return true;
@@ -1941,18 +2100,80 @@
     const bots = [];
     const PART_DMG = {head: 100, neck: 55, body: 34, leg: 22};
     const PART_LBL = {head: 'KAFA VURUŞU!', neck: 'BOYUN', body: 'GÖVDE', leg: 'BACAK'};
+    /* ---------- GERÇEKÇİ KANATLAR + UZAK OYUNCU EKİPMANI ---------- */
+    const matFeather = new THREE.MeshLambertMaterial({color: 0xf1e4c7, side: THREE.DoubleSide});
+    const matWingBone = M(0x6e5a42);
+    function featherGeo(len, wid) {
+      const s = new THREE.Shape();
+      s.moveTo(0, -wid);
+      s.bezierCurveTo(len * .25, -wid * 1.2, len * .72, -wid * .85, len, 0);
+      s.bezierCurveTo(len * .7, wid * .8, len * .25, wid * 1.1, 0, wid);
+      s.closePath();
+      const geo = new THREE.ShapeGeometry(s, 10);
+      geo.rotateX(-Math.PI / 2);
+      return geo;
+    }
+    function buildWing(dir) {
+      const wg = new THREE.Group();
+      wg.userData.dir = dir; wg.scale.x = dir;
+      const bone = new THREE.Mesh(new THREE.BoxGeometry(1.05, .06, .09), matWingBone);
+      bone.position.set(.48, 0, 0); wg.add(bone);
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(.5, .05, .07), matWingBone);
+      tip.position.set(1.02, .02, -.13); tip.rotation.y = -.3; wg.add(tip);
+      for (let i = 0; i < 9; i++) {
+        const len = .78 + i * .12;
+        const f = new THREE.Mesh(featherGeo(len, .07 + i * .006), matFeather);
+        f.position.set(.16 - i * .02, -.012 - i * .006, .015 + i * .032);
+        f.rotation.y = -.08 - i * .088;
+        f.rotation.z = -.02 - i * .01;
+        wg.add(f);
+      }
+      for (let i = 0; i < 5; i++) {
+        const f = new THREE.Mesh(featherGeo(.34 + i * .04, .12), matFeather);
+        f.position.set(.18, .012, -.14 - i * .025);
+        f.rotation.y = -.55 - i * .12;
+        wg.add(f);
+      }
+      return wg;
+    }
+    function remoteWeapon(id) {
+      const g = new THREE.Group();
+      const add = (w, h, d, x, y, z, m) => {const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o};
+      const metal = M(0x30363d), dark = M(0x14171a), wood = M(0x6b4426), steel = M(0xa4adb6);
+      if (id === 'rifle') {
+        add(.09, .11, .68, 0, 0, -.20, metal);
+        add(.055, .055, .55, 0, .015, -.74, dark);
+        add(.08, .15, .10, 0, -.12, -.01, dark);
+        add(.075, .10, .28, 0, -.06, .28, wood);
+        add(.05, .035, .26, 0, .075, -.29, dark);
+        add(.06, .06, .12, 0, .01, -.98, metal);
+      } else if (id === 'pistol') {
+        add(.07, .09, .34, 0, .02, -.08, metal);
+        add(.04, .04, .22, 0, .02, -.31, dark);
+        add(.065, .16, .09, 0, -.11, .05, dark).rotation.x = .2;
+        add(.045, .05, .10, 0, .02, .12, metal);
+      } else {
+        add(.035, .065, .26, 0, .02, -.22, steel);
+        add(.045, .02, .16, 0, .045, -.2, steel);
+        add(.055, .09, .16, 0, -.01, .04, dark);
+        add(.07, .025, .05, 0, .0, -.06, steel);
+      }
+      return g;
+    }
+
     function donkey(idx) {
       const g = new THREE.Group(), bodyMat = M(0x8d8d92), lt = M(0xd8d2c4), maneMat = M(0x2a221d), eyeW = M(0xfafafa), eyeB = M(0x111111);
-      const legs = [];
-      const add = (w, h, d, x, y, z, m, p = g, partName = 'body') => {
+      const legs = [], wings = [];
+      const torso = new THREE.Group(); g.add(torso);
+      const add = (w, h, d, x, y, z, m, p = torso, partName = 'body') => {
         const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
         o.position.set(x, y, z); o.userData.part = partName; p.add(o); return o;
       };
-      // Gövde + Yele + Kuyruk + Püskül
-      add(.62, .62, 1.32, 0, 1, 0, bodyMat, g, 'body');
-      add(.10, .14, .85, 0, 1.35, -.05, maneMat, g, 'body');
-      add(.06, .46, .06, 0, .98, .72, bodyMat, g, 'body').rotation.x = .32;
-      add(.10, .14, .10, 0, .74, .80, hoof, g, 'body').rotation.x = .32;
+      // Gövde + Yele + Kuyruk + Püskül (eğilmede birlikte iner)
+      add(.62, .62, 1.32, 0, 1, 0, bodyMat, torso, 'body');
+      add(.10, .14, .85, 0, 1.35, -.05, maneMat, torso, 'body');
+      add(.06, .46, .06, 0, .98, .72, bodyMat, torso, 'body').rotation.x = .32;
+      add(.10, .14, .10, 0, .74, .80, hoof, torso, 'body').rotation.x = .32;
       // Bacaklar & Toynaklar ('leg')
       [[-.21, -.48], [.21, -.48], [-.21, .48], [.21, .48]].forEach(([x, z]) => {
         const p = new THREE.Group(); p.position.set(x, .75, z); g.add(p);
@@ -1961,15 +2182,14 @@
         legs.push(p);
       });
       // Boyun ('neck') + Boyun Yelesi
-      add(.28, .40, .32, 0, 1.28, -.68, bodyMat, g, 'neck').rotation.x = .6;
-      add(.09, .36, .10, 0, 1.36, -.54, maneMat, g, 'neck').rotation.x = .6;
+      add(.28, .40, .32, 0, 1.28, -.68, bodyMat, torso, 'neck').rotation.x = .6;
+      add(.09, .36, .10, 0, 1.36, -.54, maneMat, torso, 'neck').rotation.x = .6;
       // Kafa ('head') + Burun + Burun Delikleri + Gözler + Kızgın Kaşlar + Kulaklar
-      const h = new THREE.Group(); h.position.set(0, 1.44, -.87); g.add(h);
+      const h = new THREE.Group(); h.position.set(0, 1.44, -.87); torso.add(h);
       add(.32, .34, .50, 0, 0, 0, bodyMat, h, 'head');
       add(.26, .22, .22, 0, -.07, -.33, lt, h, 'head');
-      add(.04, .04, .02, -.06, -.03, -.44, eyeB, h, 'head'); // sol burun deliği
-      add(.04, .04, .02, .06, -.03, -.44, eyeB, h, 'head'); // sağ burun deliği
-      // Gözler (beyaz ak + siyah gözbebeği + kızgın kaş)
+      add(.04, .04, .02, -.06, -.03, -.44, eyeB, h, 'head');
+      add(.04, .04, .02, .06, -.03, -.44, eyeB, h, 'head');
       [-1, 1].forEach(s => {
         add(.04, .08, .09, s * .165, .06, -.12, eyeW, h, 'head');
         add(.045, .045, .045, s * .17, .06, -.13, eyeB, h, 'head');
@@ -1977,8 +2197,24 @@
       });
       add(.08, .38, .08, -.1, .31, .06, bodyMat, h, 'head').rotation.z = .24;
       add(.08, .38, .08, .1, .31, .06, bodyMat, h, 'head').rotation.z = -.24;
+      // Kollar + göğüs önünde tutulan silah
+      const armMat = M(0x7d7d85);
+      const armR = add(.13, .13, .58, .2, 1.02, -.30, armMat, torso, 'body'); armR.rotation.x = -.95; armR.rotation.y = -.14;
+      const armL = add(.13, .13, .58, -.2, 1.0, -.27, armMat, torso, 'body'); armL.rotation.x = -1.05; armL.rotation.y = .18;
+      const wpMount = new THREE.Group(); wpMount.position.set(.18, 1.02, -.52); torso.add(wpMount);
+      const wpGroups = {rifle: remoteWeapon('rifle'), pistol: remoteWeapon('pistol'), knife: remoteWeapon('knife')};
+      for (const wid in wpGroups) { wpMount.add(wpGroups[wid]); wpGroups[wid].visible = wid === 'rifle'; }
+      const flash = new THREE.Sprite(new THREE.SpriteMaterial({map: softTex, color: 0xffd27a, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false}));
+      flash.position.set(.18, 1.06, -1.32); flash.scale.set(.42, .42, 1); flash.visible = false; torso.add(flash);
+      // Kanatlar (uçma modunda açılır)
+      [-1, 1].forEach(dir => {
+        const w = buildWing(dir);
+        w.position.set(dir * .32, 1.19, -.03); w.visible = false;
+        torso.add(w); wings.push(w);
+      });
       S.add(g);
-      const b = {g, legs, mat: bodyMat, hp: 100, dead: false, t: 0, tx: 0, tz: 0, fl: 0, ph: rnd(0, 6), dt: 0, shootCd: rnd(1.2, 2.6), name: 'Kızgın Eşek #' + (idx + 1)};
+      const b = {g, torso, legs, wings, armL, armR, wpMount, wpGroups, flash, weapon: 'rifle', anim: {},
+        mat: bodyMat, hp: 100, dead: false, t: 0, tx: 0, tz: 0, fl: 0, ph: rnd(0, 6), dt: 0, shootCd: rnd(1.2, 2.6), name: 'Kızgın Eşek #' + (idx + 1)};
       g.traverse(o => o.userData.bot = b); return b;
     }
     function spawn(b) {
@@ -1996,20 +2232,23 @@
     // Diğer eşekler kaldırıldı: arena boş, online modda gerçek oyuncular gelecek.
     // donkey() / botUpd() / bölgesel hasar sistemi online için hazır duruyor.
     const botRay = new THREE.Raycaster();
-    // Yerel oyuncu gövdesi (uçma modunda kanatlı eşek olarak görünür)
+    // Yerel oyuncu gövdesi (uçma modunda birinci şahıs kanatlar kullanılır)
     const myBody = donkey(999);
     myBody.g.visible = false;
     myBody.g.traverse(o => { delete o.userData.bot; o.userData.part = o.userData.part || 'body'; });
-    // Kanatlar
-    const wingMat = M(0xf2e6c8);
-    const wL = new THREE.Mesh(new THREE.BoxGeometry(.08, .02, 1.4), wingMat);
-    const wR = new THREE.Mesh(new THREE.BoxGeometry(.08, .02, 1.4), wingMat);
-    wL.position.set(-.75, 1.15, .05); wL.rotation.set(0, .35, .35);
-    wR.position.set(.75, 1.15, .05); wR.rotation.set(0, -.35, -.35);
-    myBody.g.add(wL, wR);
-    // kanat animasyonu için referans
+    // Birinci şahıs uçuş kanatları: göz hizasında, ekranın alt köşelerinde çırpar
+    const fpWings = new THREE.Group(); cam.add(fpWings);
+    [-1, 1].forEach(dir => {
+      const w = buildWing(dir);
+      w.scale.multiplyScalar(.52);
+      w.position.set(dir * .58, -.34, -.62);
+      w.rotation.x = .12;
+      fpWings.add(w);
+    });
+    fpWings.visible = false;
     window.__myBody = myBody;
-    window.__wings = [wL, wR];
+    window.__myWings = myBody.wings;
+    window.__fpWings = fpWings;
     function botUpd(b, dt) {
       if (b.dead) {b.dt += dt; b.g.rotation.z = lerp(b.g.rotation.z, 1.5, Math.min(1, dt * 6)); if (b.dt > 3) {b.g.rotation.z = 0; spawn(b); b.dt = 0} return }
       if (b.fl > 0) {b.fl -= dt; b.mat.color.set(b.fl > 0 ? 0xff4a3a : 0x8d8d92)}
@@ -2046,6 +2285,63 @@
           }
         }
       }
+    }
+
+    /* ---------- UZAK OYUNCU ANİMASYONU ---------- */
+    function animRemote(r, dt) {
+      if (!r || !r.g || !r.torso) return;
+      const a = r.anim || {}, k = 1 - Math.exp(-dt * 12);
+      r.crK = lerp(r.crK || 0, a.crouch ? 1 : 0, k);
+      r.slK = lerp(r.slK || 0, a.slide ? 1 : 0, k);
+      r.airK = lerp(r.airK || 0, a.air ? 1 : 0, k);
+      r.flK = lerp(r.flK || 0, a.flight ? 1 : 0, k);
+      r.rlK = lerp(r.rlK || 0, a.reload ? 1 : 0, k);
+      r.insK = lerp(r.insK || 0, a.inspect ? 1 : 0, k);
+      r.insT = a.inspect ? (r.insT || 0) + dt : 0;
+      const wid = r.weapon || 'rifle';
+      if (r.wpGroups && r.lastWp !== wid) {
+        for (const id in r.wpGroups) r.wpGroups[id].visible = id === wid;
+        r.lastWp = wid;
+      }
+      // silah tutuş, şarjör ve inceleme
+      if (r.wpMount) {
+        r.wpMount.position.y = 1.02 - r.rlK * .17 - r.crK * .05;
+        r.wpMount.position.z = -.52 + (a.fire ? .055 : 0);
+        r.wpMount.rotation.x = r.rlK * .66 + r.slK * .18;
+        r.wpMount.rotation.z = r.rlK * .2;
+        r.wpMount.rotation.y = r.insK * Math.sin(r.insT * 4) * .8;
+      }
+      if (r.armR) r.armR.rotation.x = -.95 - r.rlK * .2 - (a.fire ? .06 : 0);
+      if (r.armL) r.armL.rotation.x = -1.05 - r.rlK * .42;
+      // ateş / namlu alevi
+      if (a.fire) r.fireT = .075;
+      r.fireT = Math.max(0, (r.fireT || 0) - dt);
+      if (r.flash) r.flash.visible = r.fireT > 0 && wid !== 'knife';
+      // bacaklar: yürüme / koşma / eğilme / kayma / zıplama
+      const moving = !!a.move && !a.slide && !a.flight;
+      if (moving) r.ph = (r.ph || 0) + dt * (a.sprint ? 11 : 7);
+      const amp = (a.sprint ? .85 : .45) * (a.crouch ? .55 : 1);
+      r.legs.forEach((l, i) => {
+        let rx = -r.crK * .45;
+        if (a.slide) rx = -1.12;
+        else if (a.air || a.flight) rx = i < 2 ? -.55 : .3;
+        if (moving) rx += Math.sin(r.ph + (i % 2 ? 0 : Math.PI) + (i > 1 ? Math.PI / 2 : 0)) * amp;
+        l.rotation.x = lerp(l.rotation.x, rx, k);
+        l.rotation.z = lerp(l.rotation.z, (i % 2 ? 1 : -1) * (r.crK * .16 + r.slK * .2), k);
+      });
+      // gövde: eğilme, kayma, nefes ve uçuş eğimi
+      const bob = moving ? Math.sin(r.ph * 2) * .022 * (a.sprint ? 1.8 : 1) : 0;
+      r.torso.position.y = -r.crK * .27 - r.slK * .42 + bob + r.airK * .04;
+      r.torso.rotation.x = -r.slK * .55 + r.crK * .08 + r.flK * .16;
+      r.torso.rotation.z = r.slK * .1;
+      // kanatlar
+      const flap = Math.sin(performance.now() * .012 + (r.ph || 0)) * .5;
+      r.wings.forEach((w, i) => {
+        const dir = w.userData.dir || (i ? 1 : -1);
+        w.visible = r.flK > .02;
+        w.rotation.z = dir * (.28 + flap * r.flK);
+        w.rotation.x = -.12;
+      });
     }
 
     /* ---------- SES ---------- */
@@ -2321,12 +2617,12 @@
       const now = performance.now(); if (now < nextShot) return;
       if (insp.on) insp.on = false;
       if (cur.melee) {
-        if (!swing.on) {swing.on = true; swing.t = 0; swing.hit = false; nextShot = now + cur.delay; fireSndKnife()}
+        if (!swing.on) {swing.on = true; swing.t = 0; swing.hit = false; nextShot = now + cur.delay; lastShotAt = now; fireSndKnife()}
         return;
       }
       if (!cur.auto) {if (!firePressed) return; firePressed = false}
       if (cur.ammo <= 0) {reload(); return }
-      nextShot = now + cur.delay; cur.ammo--; shots++; cam.updateMatrixWorld(true);
+      nextShot = now + cur.delay; lastShotAt = now; cur.ammo--; shots++; cam.updateMatrixWorld(true);
       const moving = P.speed > .5, crouchK = (P.crouch || P.slide > 0) ? .6 : 1;
       const spread = (.002 + heat * .03 + (moving ? .012 : 0) + (P.air ? .04 : 0)) * crouchK * cur.spreadK;
       const d = new THREE.Vector3(), r = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), u = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
@@ -2371,6 +2667,13 @@
       if (cur.id === 'pistol') fireSndPistol(); else fireSndRifle();
       if (cur.ammo === 0) reload();
     }
+    function startSlide() {
+      if (P.dead || P.flight || P.slide > 0) return;
+      let dx = P.wx, dz = P.wz;
+      if (!dx && !dz) { dx = -Math.sin(P.yaw); dz = -Math.cos(P.yaw); }
+      const l = Math.hypot(dx, dz) || 1;
+      P.slide = 2.2; P.sdx = dx / l; P.sdz = dz / l;
+    }
     function reload() {
       if (P.dead || RL.on || cur.melee || cur.ammo >= cur.magSize || cur.reserve <= 0) return;
       RL.on = true; RL.t = 0; RL.s1 = RL.s2 = RL.s3 = false; RL.dur = cur.reloadT; insp.on = false;
@@ -2407,7 +2710,7 @@
       if (e.code === 'Digit1' || e.code === 'Numpad1') switchTo('rifle');
       if (e.code === 'Digit2' || e.code === 'Numpad2') switchTo('pistol');
       if (e.code === 'Digit3' || e.code === 'Numpad3') switchTo('knife');
-      if (e.code === 'KeyC' && !e.repeat && P.sprint && !P.air && P.slide <= 0) {P.slide = 2.2; P.sdx = P.wx; P.sdz = P.wz}
+      if (e.code === 'KeyC' && !e.repeat && P.sprint && !P.air && P.slide <= 0) startSlide();
     });
     addEventListener('keyup', e => k[e.code] = false);
     addEventListener('mousedown', e => {if (locked() && !P.dead && e.button === 0) {mouseDown = true; firePressed = true} });
@@ -2462,7 +2765,7 @@
       const fwd = (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0), str = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
       let wx = -sy * fwd + cy * str, wz = -cy * fwd - sy * str; const l = Math.hypot(wx, wz); if (l > 0) {wx /= l; wz /= l}
       P.wx = wx; P.wz = wz; const ground = P.y <= P.gy + .001;
-      P.crouch = !!k.KeyC && P.slide <= 0; // sadece C: Ctrl+W sekmeyi kapatıyor
+      P.crouch = !!k.KeyC && P.slide <= 0 && !P.flight; // uçuşta C alçalır, kamera eğilmez
       P.sprint = !!k.ShiftLeft && fwd > 0 && !P.crouch;
       let vx, vz;
       if (P.slide > 0) {P.slide -= dt; const f = Math.max(P.slide / 2.2, 0); vx = P.sdx * (2.8 + 15 * f); vz = P.sdz * (2.8 + 15 * f)}
@@ -2483,26 +2786,26 @@
         P.air = P.y > P.gy + .02;
       } P.land = Math.max(0, P.land - dt * .6);
       P.speed = P.air ? 0 : Math.hypot(vx, vz);
-      const te = P.slide > 0 ? .7 : P.crouch ? 1.05 : 1.6; P.eye = lerp(P.eye, te, Math.min(1, dt * 22));
+      const te = P.flight ? 1.6 : P.slide > 0 ? .7 : P.crouch ? 1.05 : 1.6; P.eye = lerp(P.eye, te, Math.min(1, dt * 22));
       heat = Math.max(0, heat - dt * 1.5); kick = Math.max(0, kick - dt * 9); rec.p *= Math.pow(.02, dt); rec.y *= Math.pow(.02, dt);
       if (mouseDown) shoot();
       cam.position.set(P.x, P.y + P.eye - P.land, P.z);
       cam.rotation.set(P.pitch + rec.p, P.yaw + rec.y, P.slide > 0 ? .1 : 0);
-      // Uçma modu: kanatlı eşek görünür, kamera üçüncü şahıs
+      // Uçma modu: kamera karakterin gözünde kalır, kanatlar birinci şahıs çırpar
       if (P.flight) {
-        if (window.__myBody) {
-          window.__myBody.g.visible = true;
-          window.__myBody.g.position.set(P.x, P.y, P.z);
-          window.__myBody.g.rotation.set(0, P.yaw, 0);
+        if (window.__myBody) window.__myBody.g.visible = false;
+        if (window.__fpWings) {
+          window.__fpWings.visible = true;
+          const flap = Math.sin(performance.now() * 0.012) * .5;
+          window.__fpWings.children.forEach((w, i) => {
+            const dir = w.userData.dir || (i ? 1 : -1);
+            w.rotation.z = dir * (.12 + flap);
+            w.rotation.x = .12 + Math.cos(performance.now() * 0.01 + i) * .03;
+          });
         }
-        // kanat çırpma
-        const flap = Math.sin(performance.now() * 0.012) * 0.4;
-        if (window.__wings) { window.__wings[0].rotation.z = .35 + flap; window.__wings[1].rotation.z = -.35 - flap; }
-        // kamera arkadan takip
-        const back = new THREE.Vector3(0, 0, 1).applyQuaternion(cam.quaternion);
-        cam.position.copy(new THREE.Vector3(P.x, P.y + 1.6, P.z)).addScaledVector(back, 4.5);
-      } else if (window.__myBody) {
-        window.__myBody.g.visible = false;
+      } else {
+        if (window.__myBody) window.__myBody.g.visible = false;
+        if (window.__fpWings) window.__fpWings.visible = false;
       }
       // silah animasyonu
       if (!P.air) bob += dt * P.speed * 1.6;
@@ -2620,13 +2923,26 @@
     };
     function enableFlight() {
       P.flight = true;
-      if (window.__myBody) window.__myBody.g.visible = true;
+      P.air = true;
+    }
+    function netState() {
+      let a = 0;
+      if (P.speed > .4) a |= 1;
+      if (P.sprint) a |= 2;
+      if (P.crouch) a |= 4;
+      if (P.slide > 0) a |= 8;
+      if (P.air) a |= 16;
+      if (performance.now() - lastShotAt < 95) a |= 32;
+      if (RL.on) a |= 64;
+      if (insp.on) a |= 128;
+      if (P.flight) a |= 256;
+      return {w: cur.id === 'rifle' ? 'r' : cur.id === 'pistol' ? 'p' : 'k', a: a};
     }
     const ARENA = {
       R, S, cam, P, k, WEAPONS, solids, bots, donkey, pickSafeSpawn, blocked, groundAt,
       damagePlayer, respawnPlayer, spawnBullet, impactFx, startLock, ensureAudio, locked, Quality,
       startMenuMusic, startGameMusic, stopMusic, playDeathSound,
-      enableFlight,
+      enableFlight, netState, animRemote, startSlide,
       reload, switchTo, cycleWeapon, startInspect,
       setFire(on) {mouseDown = !!on; if (on) firePressed = true},
       remotes: [],

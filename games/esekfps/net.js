@@ -139,10 +139,12 @@
                 renderMatchbar();
                 renderPauseInfo();
                 if (S.lobby.state === "waiting" && S.joined) {
+                    hideResult();
                     setBanner("RAKİP BEKLENİYOR", 0, "Lobi " + S.lobby.count + "/" + S.lobby.max + " • 2. oyuncu gelince başlar");
                 }
                 break;
             case "count":
+                hideResult();
                 setBanner("OYUN BAŞLIYOR", (m.secs || 10) * 1000, "Oyun 10 saniye sonra başlayacak");
                 break;
             case "start":
@@ -199,6 +201,7 @@
         const seen = new Set();
         for (const row of rows) {
             const id = row[0], x = row[1], y = row[2], z = row[3], yaw = row[4], dead = !!row[6];
+            const wp = row[7] || "r", anim = Number(row[8]) || 0;
             if (id === S.me) continue;
             seen.add(id);
             let r = S.remotes.get(id);
@@ -220,6 +223,11 @@
             r.t.y = y;
             r.t.z = z;
             r.t.yaw = yaw;
+            r.weapon = wp === "p" ? "pistol" : wp === "k" ? "knife" : "rifle";
+            r.anim = {
+                move: !!(anim & 1), sprint: !!(anim & 2), crouch: !!(anim & 4), slide: !!(anim & 8),
+                air: !!(anim & 16), fire: !!(anim & 32), reload: !!(anim & 64), inspect: !!(anim & 128), flight: !!(anim & 256)
+            };
             if (dead !== r.dead) {
                 r.dead = dead;
                 r.g.visible = !dead;
@@ -549,7 +557,8 @@
     function pushState() {
         if (!S.joined) return;
         const P = ARENA().P;
-        send({ t: "state", x: P.x, y: P.y, z: P.z, yaw: P.yaw, pitch: P.pitch, hp: P.hp });
+        const st = ARENA().netState ? ARENA().netState() : { w: "r", a: 0 };
+        send({ t: "state", x: P.x, y: P.y, z: P.z, yaw: P.yaw, pitch: P.pitch, hp: P.hp, w: st.w, a: st.a });
     }
 
     function clearRemotes() {
@@ -1009,6 +1018,9 @@
         hold($("tCrouch"), function (on) {
             ARENA().k.KeyC = on;
         });
+        hold($("tSlide"), function (on) {
+            if (on) ARENA().startSlide();
+        });
         hold($("tReload"), function (on) {
             if (on) ARENA().reload();
         });
@@ -1058,12 +1070,7 @@
             while (d > Math.PI) d -= Math.PI * 2;
             while (d < -Math.PI) d += Math.PI * 2;
             r.g.rotation.y += d * k;
-            if (Math.hypot(r.t.x - r.g.position.x, r.t.z - r.g.position.z) > 0.05) {
-                r.ph = (r.ph || 0) + dt * 7;
-                r.legs.forEach(function (l, i) {
-                    l.rotation.x = Math.sin(r.ph + (i % 2 ? 0 : Math.PI) + (i > 1 ? Math.PI / 2 : 0)) * 0.45;
-                });
-            }
+            ARENA().animRemote(r, dt);
         }
 
         const wid = ARENA().cur ? ARENA().cur.id : "";
@@ -1076,7 +1083,7 @@
             if (resultUntil) {
                 const left = Math.max(0, Math.ceil((resultUntil - now) / 1000));
                 $("resultSub").textContent = left + " saniye sonra oyun başlayacak";
-                if (!left) resultUntil = 0;
+                if (!left) hideResult();
             }
         }
         tickQuality(dt);
