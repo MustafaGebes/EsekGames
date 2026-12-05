@@ -921,16 +921,9 @@
         const R = 62;
         let stickId = null,
             baseX = 0,
-            baseY = 0;
-
-        function place(x, y) {
-            base.style.left = x + "px";
-            base.style.top = y + "px";
-            base.style.bottom = "auto";
-            knob.style.left = x + "px";
-            knob.style.top = y + "px";
-            knob.style.bottom = "auto";
-        }
+            baseY = 0,
+            startX = 0,
+            startY = 0;
 
         function setStick(dx, dy) {
             const len = Math.hypot(dx, dy);
@@ -939,6 +932,7 @@
             const ny = len ? (dy / len) * m : 0;
             knob.style.left = baseX + nx * R + "px";
             knob.style.top = baseY + ny * R + "px";
+            knob.style.bottom = "auto";
             const kk = ARENA().k;
             kk.KeyW = ny < -0.35;
             kk.KeyS = ny > 0.35;
@@ -950,9 +944,12 @@
         movePad.addEventListener("pointerdown", function (e) {
             if (!S.inGame) return;
             stickId = e.pointerId;
-            baseX = e.clientX;
-            baseY = e.clientY;
-            place(baseX, baseY);
+            const rect = base.getBoundingClientRect();
+            baseX = rect.left + rect.width / 2;
+            baseY = rect.top + rect.height / 2;
+            startX = e.clientX;
+            startY = e.clientY;
+            setStick(0, 0);
             base.style.opacity = "0.85";
             knob.style.opacity = "1";
             try {
@@ -963,7 +960,7 @@
 
         movePad.addEventListener("pointermove", function (e) {
             if (e.pointerId !== stickId) return;
-            setStick(e.clientX - baseX, e.clientY - baseY);
+            setStick(e.clientX - startX, e.clientY - startY);
             e.preventDefault();
         });
 
